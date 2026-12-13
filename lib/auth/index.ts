@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
 import { db } from "../database/client";
 
-export const COOKIE = "btcpay_session";
+export const COOKIE = "spnodex_session";
 const SESSION_DAYS = 7;
 
 export function generateWalletId(): string {

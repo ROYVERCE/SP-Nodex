@@ -1,4 +1,4 @@
-# BTC Pay backend: Send BTC to M-Pesa
+# SP Nodex backend: Send BTC to M-Pesa
 
 Built on https://github.com/bmosha00/chapsmart-lnurl (LNURL-pay + LUD-21 verify). ChapSmart needs no API key.
 
@@ -26,3 +26,11 @@ Built on https://github.com/bmosha00/chapsmart-lnurl (LNURL-pay + LUD-21 verify)
 
 ## Frontend
 `public/index.html` is the whole site (landing, FAQ, sign-in toggle, dashboard, Send BTC flow with QR and live status). `next.config.mjs` serves it at `/`. It talks to the API routes above with the session cookie, no keys in the browser.
+
+## Receipts and history (new)
+- `GET /api/transactions` advances unfinished payments (newest 5) before returning, so history is correct even if the customer closed the page after paying.
+- `GET /api/receipts/:id` returns a PDF receipt once Bitcoin is received (`paid_processing` or `delivered`). Scoped to the signed-in wallet.
+- Status problems are logged as `[refreshPayment]` in Vercel > Logs, and the app shows the provider's reason when a status check is delayed.
+
+## Domain
+Production domain: https://spnodex.xyz (Vercel > Project > Settings > Domains).

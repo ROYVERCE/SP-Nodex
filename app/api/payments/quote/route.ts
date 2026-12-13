@@ -3,7 +3,7 @@ import { PROVIDER_FEE_RATE, ProviderError, estimateSats, getMetadata } from "@/l
 import { allow, fail, ok } from "@/lib/security";
 import { isVodacomMpesa, maskPhone, normalizeTzPhone, quoteSchema } from "@/lib/validation";
 
-const QUOTE_TTL_MS = 60_000; // BTC Pay's own validity window for the on-screen estimate
+const QUOTE_TTL_MS = 60_000; // SP Nodex's own validity window for the on-screen estimate
 
 export async function POST(req: Request) {
   const w = await currentWallet();
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       amountTzs: p.data.amountTzs,
       rateMsatPerTzs: multiplier,
       providerFeePercent: PROVIDER_FEE_RATE * 100,
-      btcPayFeePercent: 0,
+      serviceFeePercent: 0,
       estimatedSats: estimateSats(p.data.amountTzs, multiplier),
       note: "Estimate. The exact sats amount is fixed when the invoice is created.",
       quoteExpiresAt: new Date(Date.now() + QUOTE_TTL_MS).toISOString(),

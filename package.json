@@ -1,15 +1,27 @@
 {
-  "name": "btc-pay",
+  "name": "sp-nodex",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "typecheck": "tsc --noEmit", "test": "tsx tests/chapsmart.test.ts" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/chapsmart.test.ts"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
     "light-bolt11-decoder": "^3.2.0",
-    "next": "^14.2.0",
+    "next": "^16.5.1",
+    "pdf-lib": "^1.17.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "zod": "^3.23.0"
+    "zod": "^4.6.7"
   },
-  "devDependencies": { "@types/node": "^20", "@types/react": "^18", "tsx": "^4.19.0", "typescript": "^5" }
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "tsx": "^4.19.0",
+    "typescript": "^5"
+  }
 }

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://btcpaytz.vercel.app/index.html</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
-<url><loc>https://btcpaytz.vercel.app/about.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-<url><loc>https://btcpaytz.vercel.app/help.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-<url><loc>https://btcpaytz.vercel.app/contact.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-<url><loc>https://btcpaytz.vercel.app/terms.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-<url><loc>https://btcpaytz.vercel.app/privacy.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+<url><loc>https://spnodex.xyz/index.html</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+<url><loc>https://spnodex.xyz/about.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+<url><loc>https://spnodex.xyz/help.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+<url><loc>https://spnodex.xyz/contact.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+<url><loc>https://spnodex.xyz/terms.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+<url><loc>https://spnodex.xyz/privacy.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

@@ -16,7 +16,7 @@ if(!$("#tc").checked){er.textContent="Accept the Terms of Service and Privacy Po
 $("#mk").disabled=true;api("/api/wallet/create","POST",{displayName:n}).then(function(r){$("#mk").disabled=false
 if(!r.ok){er.textContent=msg(r);return}
 st.name=r.data.displayName;st.id=r.data.walletId;$("#wid").textContent=st.id;$("#c1").hidden=true;$("#c2").hidden=false})}
-function dl(){var b=new Blob(["BTC Pay wallet ID: "+st.id+"\nKeep this private. It cannot be recovered."],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="btc-pay-wallet.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+function dl(){var b=new Blob(["SP Nodex wallet ID: "+st.id+"\nKeep this private. It cannot be recovered."],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="sp-nodex-wallet.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
 $("#cp").onclick=function(){copy(st.id,"Wallet ID copied")};$("#dl").onclick=dl;$("#bkp").onclick=dl
 $("#ck").onchange=function(){$("#go").disabled=!$("#ck").checked}
 $("#go").onclick=function(){enter(st.name,st.id)}
@@ -41,11 +41,23 @@ function startSend(){if(!pay||["delivered","expired","failed"].indexOf(pay.statu
 $("#cwid").onclick=function(){copy(st.id,"Wallet ID copied")}
 function step(n){["s1","s2","s3"].forEach(function(k,i){$("#"+k).hidden=i!==n-1})}
 var lab={pending_payment:"Waiting",paid_processing:"Processing",delivered:"Delivered",expired:"Expired",failed:"Failed"}
-function loadTx(){api("/api/transactions").then(function(r){var t=(r.data&&r.data.transactions)||[];
+var txs=[],txTimer=null
+function loadTx(){api("/api/transactions").then(function(r){txs=(r.data&&r.data.transactions)||[];var t=txs;
 [["#txh",3],["#txa",50]].forEach(function(p){var b=$(p[0]);b.innerHTML="";if(!t.length){var e=document.createElement("div");e.className="empty";e.textContent="No payments yet. Send BTC to M-Pesa and it will appear here.";b.appendChild(e);return}
-t.slice(0,p[1]).forEach(function(x){var r=document.createElement("div");r.className="row";r.innerHTML='<span class="ic">'+IC+'</span><div class="m"><b></b><small></small></div><div class="r"><b class="a"></b><span class="pill"></span></div>'
+t.slice(0,p[1]).forEach(function(x){var r=document.createElement("button");r.type="button";r.className="row link";r.innerHTML='<span class="ic">'+IC+'</span><div class="m"><b></b><small></small></div><div class="r"><b class="a"></b><span class="pill"></span></div>'
 r.querySelector(".m b").textContent="Send BTC to "+x.recipient;r.querySelector("small").textContent=new Date(x.createdAt).toLocaleString();r.querySelector(".a").textContent=x.amountTzs.toLocaleString()+" TZS"
-var s=r.querySelector(".pill");s.className="pill "+x.status;s.textContent=lab[x.status]||x.status;b.appendChild(r)})})})}
+var s=r.querySelector(".pill");s.className="pill "+x.status;s.textContent=lab[x.status]||x.status;r.onclick=function(){openReceipt(x.id)};b.appendChild(r)})})
+clearTimeout(txTimer);if((view==="home"||view==="act")&&t.some(function(x){return x.status==="pending_payment"||x.status==="paid_processing"}))txTimer=setTimeout(loadTx,10000)})}
+function fmtD(d){return d?new Date(d).toLocaleString():"Pending"}
+function openReceipt(id){var x=txs.filter(function(t){return t.id===id})[0];if(!x)return;var o=$("#rs");if(!o){o=document.createElement("div");o.id="rs";o.className="sheet";o.innerHTML='<div class="veil" data-rs></div><div class="sp" role="dialog" aria-modal="true" aria-label="Payment receipt"><div class="sph"><h3>Payment receipt</h3><button class="ib" data-rs aria-label="Close">'+'<svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="rsb"></div></div>';document.body.appendChild(o);[].slice.call(o.querySelectorAll("[data-rs]")).forEach(function(b){b.onclick=function(){o.classList.remove("open")}})}
+var done=x.status==="delivered",paid=done||x.status==="paid_processing",steps=[["Invoice created",x.createdAt,true],["Bitcoin received",x.paidAt,paid],["M-Pesa delivered",x.deliveredAt,done]]
+var h='<div class="rsum"><b></b><span class="pill"></span></div><ol class="tl"></ol><dl class="kv"></dl><div class="ract"></div>';var b=$("#rsb");b.innerHTML=h
+b.querySelector(".rsum b").textContent=x.amountTzs.toLocaleString()+" TZS";var sp=b.querySelector(".pill");sp.className="pill "+x.status;sp.textContent=lab[x.status]||x.status
+steps.forEach(function(p){var li=document.createElement("li");li.className=p[2]?"on":"";li.innerHTML="<span></span><div><b></b><small></small></div>";li.querySelector("b").textContent=p[0];li.querySelector("small").textContent=p[2]?fmtD(p[1]):"Waiting";b.querySelector(".tl").appendChild(li)})
+var kv=[["Reference",x.reference],["Recipient",(x.recipientName?x.recipientName+" · ":"")+x.recipient],["Bitcoin paid",x.amountSats.toLocaleString()+" sats"],["M-Pesa receipt",x.receipt||"Pending"]]
+kv.forEach(function(p){var d=document.createElement("div");d.innerHTML="<dt></dt><dd></dd>";d.firstChild.textContent=p[0];d.lastChild.textContent=p[1];b.querySelector(".kv").appendChild(d)})
+var a=b.querySelector(".ract");if(x.receiptAvailable){a.innerHTML='<a class="btn" download></a>';var l=a.firstChild;l.href="/api/receipts/"+x.id;l.textContent="Download receipt (PDF)"}else{a.innerHTML='<p class="muted"></p>';a.firstChild.textContent=x.status==="pending_payment"?"A receipt is available as soon as your Bitcoin payment is received.":"No receipt for this payment."}
+o.classList.add("open")}
 var phoneRe=/^(07(4[0-9]|5[0-9]|6[0-9]|9[0-9])|255(74|75|76|79))\d{7}$/
 function norm(s){var x=s.replace(/[\s\-().]/g,"").replace(/^\+/,"");if(/^0\d{9}$/.test(x))return"255"+x.slice(1);if(/^255\d{9}$/.test(x))return x;return null}
 function fmtT(ms){if(ms<=0)return"0:00";var s=Math.floor(ms/1000);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
@@ -76,9 +88,9 @@ $("#cinv").onclick=function(){copy(pay.invoice,"Invoice copied")}
 $("#again").onclick=function(){pay=null;startSend()}
 function setStatus(s,x){pay.status=s;var m={pending_payment:"Waiting for Bitcoin payment",paid_processing:"Bitcoin received. M-Pesa payout processing",delivered:"M-Pesa delivered",expired:"Payment expired",failed:"Payment failed"}
 $("#pst").textContent=m[s]||s;var n=$("#pnote");n.innerHTML="";var sp=document.createElement("span"),b=document.createElement("b")
-sp.textContent=x.needsSupport?"This is taking longer than usual. Contact support with reference ":x.providerUnavailable?"Status check is delayed, your payment is safe. Reference ":"Support reference: ";b.textContent=pay.supportRef;sp.appendChild(b);n.appendChild(sp)
+sp.textContent=x.needsSupport?"This is taking longer than usual. Contact support with reference ":x.providerUnavailable?"Status check is delayed, your payment is safe. Reference ":"Support reference: ";b.textContent=pay.supportRef;sp.appendChild(b);if(x.providerUnavailable&&x.providerReason)sp.appendChild(document.createTextNode(" ("+x.providerReason+")"));n.appendChild(sp)
 if(s!=="pending_payment")$("#pbody").hidden=true
-if(s==="delivered"){var d=$("#pdone");d.hidden=false;d.innerHTML='<svg class="ring-ok" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30"/><path d="M22 37l10 10 18-21"/></svg>';var p=document.createElement("p");p.className="muted";p.textContent=(x.amountTzs||pay.amountTzs).toLocaleString()+" TZS delivered to "+qt.name+(x.receipt?". Receipt "+x.receipt+".":".");d.appendChild(p)}
+if(s==="delivered"){var d=$("#pdone");d.hidden=false;d.innerHTML='<svg class="ring-ok" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30"/><path d="M22 37l10 10 18-21"/></svg>';var p=document.createElement("p");p.className="muted";p.textContent=(x.amountTzs||pay.amountTzs).toLocaleString()+" TZS delivered to "+qt.name+(x.receipt?". Receipt "+x.receipt+".":".");d.appendChild(p);var rl=document.createElement("a");rl.className="btn btn-o";rl.style.marginTop="12px";rl.download="";rl.href="/api/receipts/"+pay.id;rl.textContent="Download receipt (PDF)";d.appendChild(rl)}
 if(s==="delivered"||s==="expired"||s==="failed")$("#pfoot").hidden=false}
 function startPoll(){stopPoll();var ex=new Date(pay.expiresAt).getTime();tick=setInterval(function(){$("#p-e").textContent=fmtT(ex-Date.now())},500);poll=setInterval(check,5000);setTimeout(check,2000)}
 function check(){if(!pay)return;api("/api/payments/status/"+pay.id).then(function(r){if(!r.ok||!pay)return;setStatus(r.data.status,r.data);if(["delivered","expired","failed"].indexOf(r.data.status)>-1)stopPoll()})}
@@ -86,5 +98,5 @@ function stopPoll(){clearInterval(poll);clearInterval(tick);poll=null}
 $("#hf").onsubmit=function(e){e.preventDefault();var m=$("#hm").value.trim(),er=$("#herr")
 if(m.length<10){er.textContent="Describe the problem in at least 10 characters.";return}
 er.textContent="";var body="Problem: "+$("#hk").value+"\nSupport reference: "+($("#hr").value.trim()||"none")+"\nWallet: "+st.name+" ("+st.id+")\n\n"+m
-location.href="mailto:classicroykizzy@gmail.com?subject="+encodeURIComponent("BTC Pay help: "+$("#hk").value)+"&body="+encodeURIComponent(body);toast("Opening your email app")}
+location.href="mailto:classicroykizzy@gmail.com?subject="+encodeURIComponent("SP Nodex help: "+$("#hk").value)+"&body="+encodeURIComponent(body);toast("Opening your email app")}
 })()
