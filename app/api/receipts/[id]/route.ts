@@ -8,11 +8,12 @@ export const runtime = "nodejs";
 const clean = (s: unknown) => String(s ?? "").replace(/[^\x20-\x7E]/g, "?");
 const when = (d?: string | null) => d ? clean(new Date(d).toLocaleString("en-GB", { timeZone: "Africa/Dar_es_Salaam", dateStyle: "medium", timeStyle: "short" })) + " EAT" : "-";
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const w = await currentWallet();
   if (!w) return fail(401, "unauthenticated", "Sign in required.");
-  if (!/^[0-9a-f-]{36}$/.test(params.id)) return fail(400, "invalid_id", "Invalid payment id.");
-  const { data } = await db().from("payment_requests").select("*").eq("id", params.id).eq("wallet_id", w.id).maybeSingle();
+  if (!/^[0-9a-f-]{36}$/.test(id)) return fail(400, "invalid_id", "Invalid payment id.");
+  const { data } = await db().from("payment_requests").select("*").eq("id", id).eq("wallet_id", w.id).maybeSingle();
   if (!data) return fail(404, "not_found", "Payment not found.");
 
   const { row: r } = await refreshPayment(data);

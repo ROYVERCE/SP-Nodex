@@ -25,19 +25,20 @@ export async function startSession(walletId: string) {
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
   const { error } = await db().from("wallet_sessions").insert({ wallet_id: walletId, session_hash: sha(token), expires_at: expires.toISOString() } as any);
   if (error) throw error;
-  cookies().set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires });
+  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires });
 }
 
 export async function endSession() {
-  const token = cookies().get(COOKIE)?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE)?.value;
   if (token) await db().from("wallet_sessions").update({ revoked_at: new Date().toISOString() } as any).eq("session_hash", sha(token));
-  cookies().delete(COOKIE);
+  cookieStore.delete(COOKIE);
 }
 
 export interface AuthedWallet { id: string; displayName: string; hint: string; status: string; createdAt: string }
 
 export async function currentWallet(): Promise<AuthedWallet | null> {
-  const token = cookies().get(COOKIE)?.value;
+  const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const { data } = await db().from("wallet_sessions")
     .select("expires_at, revoked_at, wallets(id, display_name, id_hint, status, created_at)")

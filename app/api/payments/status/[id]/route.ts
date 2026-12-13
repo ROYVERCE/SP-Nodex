@@ -11,13 +11,14 @@ const view = (r: any, extra: object = {}) => ({
   paidAt: r.paid_at, supportRef: String(r.id).slice(0, 8).toUpperCase(), ...extra,
 });
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const w = await currentWallet();
   if (!w) return fail(401, "unauthenticated", "Sign in required.");
-  if (!/^[0-9a-f-]{36}$/.test(params.id)) return fail(400, "invalid_id", "Invalid payment id.");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return fail(400, "invalid_id", "Invalid payment id.");
 
   // Scoped to the wallet: other customers' payments are indistinguishable from nonexistent.
-  const { data } = await db().from("payment_requests").select("*").eq("id", params.id).eq("wallet_id", w.id).maybeSingle();
+  const { data } = await db().from("payment_requests").select("*").eq("id", id).eq("wallet_id", w.id).maybeSingle();
   if (!data) return fail(404, "not_found", "Payment not found.");
 
   const { row, providerUnavailable, providerReason } = await refreshPayment(data);
