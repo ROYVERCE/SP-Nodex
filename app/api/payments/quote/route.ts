@@ -30,9 +30,19 @@ export async function POST(req: Request) {
     }
 
     const metadata = await getMetadata(phone);
-    if (metadata.currency.code.toUpperCase() !== "TZS" ||
-      !Number.isFinite(metadata.currency.multiplier) || metadata.currency.multiplier <= 0) {
+    const currency = metadata?.currency;
+    if (!currency || currency.code.toUpperCase() !== "TZS" ||
+      !Number.isFinite(currency.multiplier) || currency.multiplier <= 0 ||
+      !Number.isFinite(currency.minSendable) || !Number.isFinite(currency.maxSendable) ||
+      currency.minSendable > currency.maxSendable) {
       throw new ProviderError("Provider returned unsupported currency metadata", "unavailable");
+    }
+    if (parsed.data.amountTzs < currency.minSendable || parsed.data.amountTzs > currency.maxSendable) {
+      return fail(
+        400,
+        "provider_amount_out_of_range",
+        `This number can receive between ${currency.minSendable.toLocaleString()} and ${currency.maxSendable.toLocaleString()} TZS.`,
+      );
     }
 
     return ok({

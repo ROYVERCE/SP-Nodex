@@ -29,14 +29,41 @@ async function getJson(url: string): Promise<any> {
 }
 
 export interface LnurlMeta {
-  currency: { code: string; minSendable: number; maxSendable: number; multiplier: number }; // multiplier = msats per 1 TZS
+  currency: {
+    code: string;
+    minSendable: number;
+    maxSendable: number;
+    multiplier: number;
+  }; // Amounts in TZS; multiplier is millisats per TZS.
   minSendable: number; maxSendable: number;
 }
-export const getMetadata = (phone255: string): Promise<LnurlMeta> => getJson(`${BASE}/${phone255}`);
+export async function getMetadata(phone255: string): Promise<LnurlMeta> {
+  const result = await getJson(`${BASE}/${phone255}`);
+  const currency = result?.currency;
+  if (
+    typeof currency?.code !== "string" ||
+    !Number.isFinite(currency.minSendable) ||
+    !Number.isFinite(currency.maxSendable) ||
+    !Number.isFinite(currency.multiplier)
+  ) {
+    throw new ProviderError("Provider returned invalid currency metadata", "unavailable");
+  }
+  return result as LnurlMeta;
+}
 
-export interface ProviderInvoice { pr: string; verify: string; successAction?: { url?: string } }
-export const requestInvoice = (phone255: string, amountTzs: number): Promise<ProviderInvoice> =>
-  getJson(`${BASE}/${phone255}?amount=${amountTzs}&currency=TZS`);
+export interface ProviderInvoice {
+  pr: string;
+  verify: string;
+  successAction?: { url?: string };
+}
+export async function requestInvoice(phone255: string, amountTzs: number): Promise<ProviderInvoice> {
+  const params = new URLSearchParams({ amount: String(amountTzs), currency: "TZS" });
+  const result = await getJson(`${BASE}/${phone255}?${params}`);
+  if (typeof result.pr !== "string" || !result.pr || typeof result.verify !== "string" || !result.verify) {
+    throw new ProviderError("Provider returned an incomplete invoice response", "unavailable");
+  }
+  return result as ProviderInvoice;
+}
 
 export function estimateSats(amountTzs: number, multiplierMsatPerTzs: number): number {
   return Math.ceil((amountTzs * multiplierMsatPerTzs * (1 + PROVIDER_FEE_RATE)) / 1000);
@@ -44,7 +71,12 @@ export function estimateSats(amountTzs: number, multiplierMsatPerTzs: number): n
 
 /** Extract invoice id from the provider's verify URL, refusing any other host (SSRF guard). */
 export function invoiceIdFromVerifyUrl(verifyUrl: string): string {
-  const u = new URL(verifyUrl);
+  let u: URL;
+  try {
+    u = new URL(verifyUrl);
+  } catch {
+    throw new ProviderError("Provider returned an invalid verify URL", "unavailable");
+  }
   if (u.host !== new URL(BASE).host) throw new ProviderError("Unexpected verify host", "unavailable");
   const m = u.pathname.match(/\/verify\/([A-Za-z0-9_-]{6,128})$/);
   if (!m) throw new ProviderError("Unexpected verify URL", "unavailable");
@@ -59,8 +91,16 @@ export const verifyInvoice = (invoiceId: string): Promise<VerifyResult> =>
   getJson(`${BASE}/verify/${encodeURIComponent(invoiceId)}`);
 
 export function readInvoice(pr: string): { amountSats: number; expiresAt: Date } {
-  const d: any = decode(pr);
-  const sec = (n: string) => d.sections.find((s: any) => s.name === n)?.value;
+  let d: ReturnType<typeof decode>;
+  try {
+    d = decode(pr);
+  } catch {
+    throw new ProviderError("Provider returned an invalid Lightning invoice", "unavailable");
+  }
+  const sec = (name: string) => {
+    const section = d.sections.find((item) => item.name === name);
+    return section && "value" in section ? section.value : undefined;
+  };
   const msat = Number(sec("amount"));
   const ts = Number(sec("timestamp"));
   const ttl = Number(sec("expiry") ?? 3600);
