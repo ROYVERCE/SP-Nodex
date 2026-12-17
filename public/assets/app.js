@@ -24,7 +24,7 @@ $("#lg").onclick=function(){var v=$("#wi").value.trim().toUpperCase(),er=$("#aer
 if(!/^BTC-\d{16}$/.test(v)){er.textContent="Enter a wallet ID like BTC-0000000000000000.";return}
 $("#lg").disabled=true;er.textContent="";api("/api/wallet/login","POST",{walletId:v}).then(function(r){
 if(!r.ok){$("#lg").disabled=false;er.textContent=msg(r);return}
-return api("/api/wallet/me").then(function(m){$("#lg").disabled=false;if(!m.ok){er.textContent=msg(m);return}$("#wi").value="";enter(m.data.displayName,m.data.walletId)})})}
+return api("/api/wallet/me").then(function(m){$("#lg").disabled=false;if(!m.ok){er.textContent=msg(m);return}$("#wi").value="";enter(m.data.displayName,v)})})}
 $("#wi").addEventListener("keydown",function(e){if(e.key==="Enter")$("#lg").click()});$("#dn").addEventListener("keydown",function(e){if(e.key==="Enter")$("#mk").click()})
 function enter(n,id){st.name=n;st.id=id;["dname","sname"].forEach(function(k){$("#"+k).textContent=n});["dwid","swid"].forEach(function(k){$("#"+k).textContent=id});["av","av2"].forEach(function(k){$("#"+k).textContent=n.charAt(0).toUpperCase()})
 $("#auth").hidden=true;$("#app").hidden=false;$("#tabbar").hidden=false;show("home")}
@@ -37,7 +37,7 @@ $a(".ni[data-v],#tabbar [data-v]").forEach(function(b){b.classList.toggle("on",b
 if(v==="send"&&!pay)step(1);if(v==="send"&&pay&&!$("#s3").hidden&&["pending_payment","paid_processing"].indexOf(pay.status)>-1&&!poll)startPoll();if(v==="home"||v==="act")loadTx();if(v==="help"&&pay&&!$("#hr").value)$("#hr").value=pay.supportRef||"";scrollTo(0,0)}
 $a("[data-v]").forEach(function(b){b.onclick=function(){setDrawer(false);if(b.dataset.v==="send")startSend();else show(b.dataset.v)}})
 $a("[data-send]").forEach(function(b){b.onclick=startSend})
-function startSend(){if(!pay||["delivered","expired","failed"].indexOf(pay.status)>-1||$("#s3").hidden){stopPoll();["sp","si","ss","sa"].forEach(function(i){$("#"+i).value=""});$("#serr").textContent="";pay=null;step(1)}show("send")}
+function startSend(){if(!pay||["delivered","expired","failed"].indexOf(pay.status)>-1||$("#s3").hidden){stopPoll();["sp","sn","sa"].forEach(function(i){$("#"+i).value=""});$("#serr").textContent="";pay=null;step(1)}show("send")}
 $("#cwid").onclick=function(){copy(st.id,"Wallet ID copied")}
 function step(n){["s1","s2","s3"].forEach(function(k,i){$("#"+k).hidden=i!==n-1})}
 var lab={pending_payment:"Waiting",paid_processing:"Processing",delivered:"Delivered",expired:"Expired",failed:"Failed"}
@@ -62,17 +62,16 @@ var phoneRe=/^(07(4[0-9]|5[0-9]|6[0-9]|9[0-9])|255(74|75|76|79))\d{7}$/
 function norm(s){var x=s.replace(/[\s\-().]/g,"").replace(/^\+/,"");if(/^0\d{9}$/.test(x))return"255"+x.slice(1);if(/^255\d{9}$/.test(x))return x;return null}
 function fmtT(ms){if(ms<=0)return"0:00";var s=Math.floor(ms/1000);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
 $("#sf").onsubmit=function(e){e.preventDefault()
-var ph=$("#sp").value.trim(),ini=$("#si").value.trim().replace(/\./g,"").toUpperCase(),sur=$("#ss").value.trim(),amt=parseInt($("#sa").value.replace(/[, ]/g,""),10),er=$("#serr")
-if(!ph||!ini||!sur||!amt){er.textContent="Enter the M-Pesa number, initial, surname and amount.";return}
+var ph=$("#sp").value.trim(),name=$("#sn").value.trim(),amt=parseInt($("#sa").value.replace(/[, ]/g,""),10),er=$("#serr")
+if(!ph||!name||!amt){er.textContent="Enter the M-Pesa number, registered full name and amount.";return}
 var p=norm(ph);if(!p||!phoneRe.test(p)){er.textContent="Only Vodacom M-Pesa numbers (0740 to 0769, 0790 to 0799) are supported.";return}
-if(!/^[A-Z]{1,3}$/.test(ini)){er.textContent="Initial must be 1 to 3 letters, for example J.";return}
-if(!/^[A-Za-z' -]{2,40}$/.test(sur)){er.textContent="Enter the surname using letters only.";return}
+if(!/^[\p{L}\p{M}][\p{L}\p{M}'’ .-]{1,79}$/u.test(name)){er.textContent="Enter the recipient’s full registered name.";return}
 if(amt<2500||amt>100000){er.textContent="Amount must be between 2,500 and 100,000 TZS.";return}
 er.textContent="";$("#getq").disabled=true
-var body={phone:ph,amountTzs:amt,recipientInitial:ini,recipientSurname:sur}
+var body={phone:ph,amountTzs:amt,recipientName:name}
 api("/api/payments/quote","POST",body).then(function(r){$("#getq").disabled=false
 if(!r.ok){er.textContent=msg(r);return}
-qt={body:body,name:ini+". "+sur,exp:new Date(r.data.quoteExpiresAt).getTime()};key=crypto.randomUUID()
+qt={body:body,name:name,exp:new Date(r.data.quoteExpiresAt).getTime()};key=crypto.randomUUID()
 $("#q-r").textContent=qt.name+" · "+r.data.recipient;$("#q-t").textContent=r.data.amountTzs.toLocaleString()+" TZS";$("#q-f").textContent=r.data.providerFeePercent+"%"
 $("#q-s").textContent="≈ "+r.data.estimatedSats.toLocaleString()+" sats";$("#gerr").textContent="";step(2)
 clearInterval(tick);tick=setInterval(function(){var l=qt.exp-Date.now();$("#q-e").textContent=fmtT(l);if(l<=0){clearInterval(tick);$("#gerr").textContent="Quote expired. Press Edit to get a new one."}},500)})}
@@ -98,5 +97,5 @@ function stopPoll(){clearInterval(poll);clearInterval(tick);poll=null}
 $("#hf").onsubmit=function(e){e.preventDefault();var m=$("#hm").value.trim(),er=$("#herr")
 if(m.length<10){er.textContent="Describe the problem in at least 10 characters.";return}
 er.textContent="";var body="Problem: "+$("#hk").value+"\nSupport reference: "+($("#hr").value.trim()||"none")+"\nWallet: "+st.name+" ("+st.id+")\n\n"+m
-location.href="mailto:classicroykizzy@gmail.com?subject="+encodeURIComponent("SP Nodex help: "+$("#hk").value)+"&body="+encodeURIComponent(body);toast("Opening your email app")}
+location.href="mailto:contact@spnodex.xyz?subject="+encodeURIComponent("SP Nodex help: "+$("#hk").value)+"&body="+encodeURIComponent(body);toast("Opening your email app")}
 })()

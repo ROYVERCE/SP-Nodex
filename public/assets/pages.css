@@ -27,6 +27,7 @@ details.q summary::-webkit-details-marker{display:none}details.q summary::after{
 details.q[open] summary::after{transform:rotate(45deg)}details.q div{padding:0 18px 16px;color:var(--mu,#8a8a90)}
 .warn{border-left:4px solid var(--o,#F7931A)}.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 22px}
 .cgrid a.card{padding:16px;display:block;transition:.2s}.cgrid a.card:hover{transform:translateY(-2px);border-color:var(--o,#F7931A)}.cgrid b{display:block}.cgrid span{color:var(--mu,#8a8a90)}
+.contact-intro{margin:28px 0 12px}.contact-intro h2{margin-bottom:5px}.contact-intro p{margin:0}.contact-form{padding:20px}.contact-form .l:not(:first-child){margin-top:16px}
 .smap{columns:2 260px;gap:30px}.smap h2{font-size:1.1rem;margin:18px 0 6px;break-after:avoid}.smap a{display:block;padding:5px 0}
 @media(max-width:560px){.flow .nd{font-size:.7rem}.flow .nd i{width:42px;height:42px}.flow .trk{top:43px}.tabs{top:56px}}
 @media(prefers-reduced-motion:reduce){.flow .trk::after,.flow .nd i,.st,.pane{animation:none}}

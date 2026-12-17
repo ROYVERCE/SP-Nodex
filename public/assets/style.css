@@ -147,6 +147,11 @@ footer { padding: 34px 0 20px; border-top: 1px solid var(--ln); background: var(
 .fl { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .f2 { margin-top: 22px; font-size: .88rem; }
 .f2 a { color: var(--mu); text-decoration: none; }
+.socials { display: flex; align-items: center; gap: 12px; }
+.f2 .social-link { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--ln); border-radius: 50%; color: var(--fg); }
+.social-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.social-link svg .fill { fill: currentColor; stroke: none; }
+.social-link:hover { border-color: var(--o); color: var(--o); }
 .f3 { margin: 22px 0 0; font-size: .82rem; }
 .cookie { position: fixed; z-index: 30; right: 16px; bottom: 16px; display: none; align-items: center; gap: 16px; width: min(520px, calc(100% - 32px)); padding: 14px 16px; border: 1px solid var(--ln); border-radius: 16px; background: var(--s1); box-shadow: 0 15px 50px #0005; }
 .cookie.show { display: flex; }

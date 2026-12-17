@@ -27,5 +27,7 @@ export const loginSchema = z.object({ walletId: z.string().trim().toUpperCase().
 export const quoteSchema = z.object({
   phone: z.string().min(9).max(20),
   amountTzs: z.number().int().min(MIN_TZS).max(MAX_TZS),
+  recipientName: z.string().trim().min(2).max(80)
+    .regex(/^[\p{L}\p{M}][\p{L}\p{M}'’ .-]*$/u, "Enter the recipient's full registered name"),
 });
 export const idempotencyKeySchema = z.string().regex(/^[A-Za-z0-9_-]{8,64}$/);

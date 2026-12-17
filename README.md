@@ -4,16 +4,16 @@ Built on https://github.com/bmosha00/chapsmart-lnurl (LNURL-pay + LUD-21 verify)
 
 ## Setup
 1. `cp .env.example .env.local`, fill Supabase keys, set `WALLET_PEPPER` (`openssl rand -hex 32`).
-2. Run `supabase/migrations/001_init.sql` in the Supabase SQL editor.
+2. Run `supabase/migrations/001_init.sql` and `supabase/migrations/002_recipient_name.sql` in the Supabase SQL editor, in that order.
 3. `npm install && npm run test && npm run dev`
 
 ## Flow
-1. `POST /api/wallet/create` {displayName} -> returns `walletId` once, sets session cookie
-2. `POST /api/payments/quote` {phone, amountTzs} -> estimate (rate, 2.2% fee, sats, 60s validity)
-3. `POST /api/payments/generate` (header `Idempotency-Key`) -> Lightning invoice, fixed sats
+1. `POST /api/wallet/create` {displayName} -> returns `walletId` once, sets session cookie. Login uses `POST /api/wallet/login`; `GET /api/wallet/me` checks the session and `POST /api/wallet/logout` ends it.
+2. `POST /api/payments/quote` {phone, recipientName, amountTzs} -> estimate (rate, 2.2% fee, sats, 60s validity)
+3. `POST /api/payments/generate` (same body, header `Idempotency-Key`) -> Lightning invoice, fixed sats
 4. Client polls `GET /api/payments/status/:id` every ~5s. Server calls ChapSmart `verify`, max once per 4s per payment.
    `pending_payment` -> `paid_processing` (sats received) -> `delivered` (M-Pesa receipt) | `expired`
-5. `GET /api/transactions` -> history (recipient masked)
+5. `GET /api/transactions` -> history (recipient phone masked)
 
 ## Rules from the provider
 - Vodacom M-Pesa only (0740-0769, 0790-0799), 2,500-100,000 TZS, fee 2.2% on top, invoice expires in 15 min.

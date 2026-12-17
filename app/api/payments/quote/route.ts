@@ -1,0 +1,54 @@
+import { currentWallet } from "@/lib/auth";
+import { getMetadata, estimateSats, ProviderError, PROVIDER_FEE_RATE } from "@/lib/chapsmart";
+import { allow, clientIp, fail, ok } from "@/lib/security";
+import { isVodacomMpesa, normalizeTzPhone, quoteSchema } from "@/lib/validation";
+
+export const runtime = "nodejs";
+
+export async function POST(req: Request) {
+  try {
+    if (!await currentWallet()) return fail(401, "unauthenticated", "Sign in required.");
+    if (!allow(clientIp(req), 10, 60_000)) {
+      return fail(429, "rate_limited", "Too many quote requests. Please try again shortly.");
+    }
+
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return fail(400, "invalid_json", "Request body must be valid JSON.");
+    }
+
+    const parsed = quoteSchema.safeParse(body);
+    if (!parsed.success) {
+      return fail(400, "invalid_quote", "Enter a valid M-Pesa number, full registered name, and amount from 2,500 to 100,000 TZS.");
+    }
+
+    const phone = normalizeTzPhone(parsed.data.phone);
+    if (!phone || !isVodacomMpesa(phone)) {
+      return fail(400, "unsupported_number", "Only Vodacom M-Pesa numbers (0740 to 0769, 0790 to 0799) are supported.");
+    }
+
+    const metadata = await getMetadata(phone);
+    if (metadata.currency.code.toUpperCase() !== "TZS" ||
+      !Number.isFinite(metadata.currency.multiplier) || metadata.currency.multiplier <= 0) {
+      throw new ProviderError("Provider returned unsupported currency metadata", "unavailable");
+    }
+
+    return ok({
+      recipient: phone,
+      recipientName: parsed.data.recipientName,
+      amountTzs: parsed.data.amountTzs,
+      providerFeePercent: PROVIDER_FEE_RATE * 100,
+      estimatedSats: estimateSats(parsed.data.amountTzs, metadata.currency.multiplier),
+      quoteExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+  } catch (error) {
+    if (error instanceof ProviderError) {
+      console.error("[payments/quote]", error.kind, error.message);
+      return fail(error.kind === "rejected" ? 422 : 503, "quote_unavailable", error.message);
+    }
+    console.error("[payments/quote]", error);
+    return fail(500, "quote_failed", "Unable to get a quote right now. Please try again.");
+  }
+}

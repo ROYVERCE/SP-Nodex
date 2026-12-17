@@ -31,7 +31,12 @@ export async function startSession(walletId: string) {
 export async function endSession() {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE)?.value;
-  if (token) await db().from("wallet_sessions").update({ revoked_at: new Date().toISOString() } as any).eq("session_hash", sha(token));
+  if (token) {
+    const { error } = await db().from("wallet_sessions")
+      .update({ revoked_at: new Date().toISOString() } as any)
+      .eq("session_hash", sha(token));
+    if (error) throw error;
+  }
   cookieStore.delete(COOKIE);
 }
 

@@ -38,7 +38,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const rows: [string, string][] = [
     ["Reference", ref],
     ["Service", "Send BTC to M-Pesa"],
-    ["Recipient name", clean(r.mpesa_recipient) || "Pending confirmation"],
+    ["Recipient name", clean(r.mpesa_recipient || r.recipient_name) || "Pending confirmation"],
     ["Recipient number", clean(r.phone_masked)],
     ["M-Pesa receipt no.", clean(r.mpesa_receipt) || "Pending"],
     ["Amount delivered", `${Number(r.amount_tzs).toLocaleString("en-US")} TZS`],
