@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product updates | SP Nodex</title>
+  <meta name="description" content="Recent SP Nodex improvements: payment history that refreshes itself and downloadable PDF receipts.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#0E0E10">
+  <link rel="canonical" href="https://spnodex.xyz/updates.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <script>try{var m=localStorage.getItem("spnodex-theme")||"system";document.documentElement.dataset.theme=m==="light"||m==="dark"?m:(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="wrap bar">
+      <a class="brand" href="index.html" aria-label="SP Nodex home"><span>SP Nodex</span></a>
+      <nav class="links" aria-label="Main">
+        <a href="index.html">Home</a><a href="about.html">About us</a><a href="help.html">Help center</a>
+        <a href="learn.html">How it works</a><a href="updates.html" aria-current="page">Updates</a><a href="contact.html">Contact</a>
+      </nav>
+      <a class="btn btn-g btn-sm" href="app.html#login">Log in</a>
+      <a class="btn btn-o btn-sm" href="app.html#create">Create wallet</a>
+      <button class="ib burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </header>
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="veil" data-close></div>
+    <aside role="dialog" aria-label="Menu">
+      <div class="dh"><span class="brand">SP Nodex</span><button class="ib" data-close aria-label="Close menu">×</button></div>
+      <nav aria-label="Menu">
+        <a href="index.html">Home</a><a href="about.html">About us</a><a href="help.html">Help center</a>
+        <a href="learn.html">How it works</a><a href="updates.html" aria-current="page">Updates</a>
+        <a href="security.html">Security</a><a href="contact.html">Contact</a><a href="sitemap.html">Sitemap</a>
+        <a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a>
+      </nav>
+      <a class="btn btn-g" href="app.html#login">Log in</a><a class="btn btn-o" href="app.html#create">Create wallet</a>
+    </aside>
+  </div>
+  <main id="main">
+    <section class="page">
+      <div class="wrap" style="max-width:820px">
+        <p class="kick">Product updates</p>
+        <h1>Payment history and receipts, made more reliable</h1>
+        <p class="lead">Your recent payments stay easy to find, even if you close the wallet while a payout is processing.</p>
+        <article class="card doc">
+          <h2>Payment activity catches up automatically</h2>
+          <p>When you open Wallet or Activity, SP Nodex checks your five newest unfinished payments before showing the history. You can reopen the site later and still see an updated status instead of relying on the original payment screen.</p>
+          <h2>Download a receipt as soon as Bitcoin arrives</h2>
+          <p>Open Activity and select a payment to see its timeline, amount, recipient, support reference and M-Pesa receipt number. Once the Bitcoin payment is received, download its PDF receipt while the payout is processing or after it is delivered.</p>
+          <h2>Where to find it</h2>
+          <ol>
+            <li><a href="app.html#login">Log in to your wallet</a>.</li>
+            <li>Open <b>Activity</b> and select a payment.</li>
+            <li>Choose <b>Download receipt (PDF)</b> when Bitcoin has been received.</li>
+          </ol>
+          <p>If a payment is still processing, keep its support reference and use the <a href="help.html">Help center</a> if you need assistance.</p>
+          <p><a class="btn btn-o" href="app.html#login">Open your wallet</a> <a class="btn btn-g" href="learn.html#faq">Read payment FAQs</a></p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="f1"><a class="brand" href="index.html">SP Nodex</a><nav class="fl" aria-label="Footer"><a href="learn.html">How it works</a><a href="updates.html">Updates</a><a href="security.html">Security</a><a href="help.html">Help</a><a href="sitemap.html">Sitemap</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav></div>
+      <p class="f3">© 2026 SP Nodex. Payments over Lightning, payouts to M-Pesa.</p>
+    </div>
+  </footer>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol></defs></svg>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
