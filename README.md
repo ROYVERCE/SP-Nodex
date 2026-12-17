@@ -31,7 +31,6 @@ Built on https://github.com/bmosha00/chapsmart-lnurl (LNURL-pay + LUD-21 verify)
 - `GET /api/transactions` advances unfinished payments (newest 5) before returning, so history is correct even if the customer closed the page after paying.
 - `GET /api/receipts/:id` returns a PDF receipt once Bitcoin is received (`paid_processing` or `delivered`). Scoped to the signed-in wallet.
 - Status problems are logged as `[refreshPayment]` in Vercel > Logs, and the app shows the provider's reason when a status check is delayed.
-- The public site explains these updates at `public/updates.html`; the shared navigation exposes the page on desktop and mobile.
 
 ## Domain
 Production domain: https://spnodex.xyz (Vercel > Project > Settings > Domains).

@@ -12,10 +12,7 @@ var dr=$("#drawer"),bg=$("#burger")
 function addNavLink(nav,href,label){if(!nav||$("a[href='"+href+"']",nav))return;var a=document.createElement("a");a.href=href;a.textContent=label;nav.appendChild(a)}
 var mainNav=$(".links"),drawerNav=dr&&$("nav",dr)
 if(mainNav&&drawerNav)$a("a",mainNav).forEach(function(a){addNavLink(drawerNav,a.getAttribute("href"),a.textContent.trim())})
-;[["learn.html","How it works"],["updates.html","Updates"],["security.html","Security"],["sitemap.html","Sitemap"]].forEach(function(p){addNavLink(drawerNav,p[0],p[1])})
-addNavLink(mainNav,"updates.html","Updates")
-addNavLink($(".fl"),"updates.html","Updates")
-addNavLink($(".smap"),"updates.html","Product updates")
+;[["learn.html","How it works"],["security.html","Security"]].forEach(function(p){addNavLink(drawerNav,p[0],p[1])})
 function setDrawer(o){if(!dr)return;dr.classList.toggle("open",o);dr.setAttribute("aria-hidden",!o);if(bg)bg.setAttribute("aria-expanded",o);document.body.style.overflow=o?"hidden":"";if(o)$(".ib",dr).focus();else if(bg)bg.focus()}
 window.setDrawer=setDrawer
 if(bg)bg.onclick=function(){setDrawer(true)}
