@@ -83,7 +83,7 @@ if(!r.ok){$("#gerr").textContent=msg(r);return}
 clearInterval(tick);pay=r.data;render();step(3);startPoll()})}
 function render(){var q=$("#qr");q.innerHTML="";if(window.QRCode)new QRCode(q,{text:"lightning:"+pay.invoice,width:210,height:210,correctLevel:QRCode.CorrectLevel.L});else q.hidden=true
 $("#p-s").textContent=pay.amountSats.toLocaleString()+" sats";$("#p-t").textContent=pay.amountTzs.toLocaleString()+" TZS";$("#p-r").textContent=qt.name;$("#inv").textContent=pay.invoice
-$("#open").href="lightning:"+pay.invoice;$("#pbody").hidden=false;$("#pdone").hidden=true;$("#pfoot").hidden=true;setStatus(pay.status,{})}
+$("#open").href="lightning:"+pay.invoice;$("#branta").href="https://guardrail.branta.pro/v2/verify/"+encodeURIComponent(pay.invoice);$("#pbody").hidden=false;$("#pdone").hidden=true;$("#pfoot").hidden=true;setStatus(pay.status,{})}
 $("#cinv").onclick=function(){copy(pay.invoice,"Invoice copied")}
 $("#again").onclick=function(){pay=null;startSend()}
 function setStatus(s,x){pay.status=s;var m={pending_payment:"Waiting for Bitcoin payment",paid_processing:"Bitcoin received. M-Pesa payout processing",delivered:"M-Pesa delivered",expired:"Payment expired",failed:"Payment failed"}

@@ -23,7 +23,7 @@ var f=$("#contactForm")
 if(f)f.onsubmit=function(e){e.preventDefault()
 var n=$("#cn").value.trim(),m=$("#ce").value.trim(),t=$("#cm").value.trim(),er=$("#cerr")
 if(n.length<2||!/^\S+@\S+\.\S+$/.test(m)||t.length<10){er.textContent="Enter your name, a valid email and a message of at least 10 characters.";return}
-er.textContent="";location.href="mailto:classicroykizzy@gmail.com?subject="+encodeURIComponent("SP Nodex support: "+n)+"&body="+encodeURIComponent(t+"\n\nFrom: "+n+" <"+m+">");toast("Opening your email app")}
+er.textContent="";location.href="mailto:contact@spnodex.xyz?subject="+encodeURIComponent("SP Nodex support: "+n)+"&body="+encodeURIComponent(t+"\n\nFrom: "+n+" <"+m+">");toast("Opening your email app")}
 /* converter */
 var cv=$("#cv")
 if(cv){var uT=$("#uT"),uS=$("#uS"),uB=$("#uB"),note=$("#rateNote"),rate=0,cur=[0,0],units=$a(".u",cv.closest(".conv")),k=0,hold=false
