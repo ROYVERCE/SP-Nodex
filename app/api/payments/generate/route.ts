@@ -49,8 +49,7 @@ export async function POST(req: Request) {
     if (existingError) throw existingError;
     if (existing) {
       if (existing.amount_tzs !== parsed.data.amountTzs ||
-        existing.phone_masked !== maskPhone(phone) ||
-        existing.recipient_name !== parsed.data.recipientName) {
+        existing.phone_masked !== maskPhone(phone)) {
         return fail(409, "idempotency_conflict", "This invoice request key was already used for different details.");
       }
       return ok(paymentResponse(existing));
@@ -69,7 +68,6 @@ export async function POST(req: Request) {
         wallet_id: wallet.id,
         idempotency_key: key.data,
         phone_masked: maskPhone(phone),
-        recipient_name: parsed.data.recipientName,
         invoice: providerInvoice.pr,
         provider_invoice_id: invoiceId,
         amount_tzs: parsed.data.amountTzs,

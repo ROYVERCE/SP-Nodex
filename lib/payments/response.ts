@@ -19,7 +19,7 @@ export function transactionResponse(row: any) {
     status: row.status,
     reference: String(row.id).slice(0, 8).toUpperCase(),
     recipient: row.phone_masked,
-    recipientName: row.mpesa_recipient || row.recipient_name,
+    recipientName: row.mpesa_recipient,
     receipt: row.mpesa_receipt,
     paidAt: row.paid_at,
     deliveredAt: row.delivered_at,

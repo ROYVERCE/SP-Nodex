@@ -4,7 +4,7 @@ Built on https://github.com/bmosha00/chapsmart-lnurl (LNURL-pay + LUD-21 verify)
 
 ## Setup
 1. `cp .env.example .env.local`, fill Supabase keys, set `WALLET_PEPPER` (`openssl rand -hex 32`).
-2. Run `supabase/migrations/001_init.sql` and `supabase/migrations/002_recipient_name.sql` in the Supabase SQL editor, in that order.
+2. Run `supabase/migrations/001_init.sql` in the Supabase SQL editor.
 3. `npm install && npm run test && npm run dev`
 
 ## Flow
