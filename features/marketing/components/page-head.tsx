@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/icon";
 
 export function PageHead({
   kicker,
@@ -29,13 +30,12 @@ export function DocCta() {
       <div className="wrap">
         <div className="cta-band cta-band-compact">
           <div>
-            <p className="kicker" style={{ color: "inherit", opacity: 0.75 }}>
-              Ready when you are
-            </p>
-            <h2>Send your first Shillings.</h2>
+            <p className="kicker cta-kicker">Ready when you are</p>
+            <h2>Ready to send your first payment?</h2>
           </div>
           <Link href="/create" className="btn btn-lg cta-band-button">
-            Create wallet
+            Create your wallet
+            <Icon name="arrow" />
           </Link>
         </div>
       </div>

@@ -1,17 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-display",
-  display: "swap",
-});
-
-const body = Instrument_Sans({
-  subsets: ["latin"],
-  variable: "--font-body",
   display: "swap",
 });
 
@@ -22,43 +16,44 @@ const mono = JetBrains_Mono({
 });
 
 const description =
-  "Create a wallet in seconds, pay with Lightning and let anyone in Tanzania receive Shillings in M-Pesa. No email, no password.";
+  "SP Nodex builds Bitcoin and digital payment solutions, connecting people and businesses to simpler, faster and more accessible financial services.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://spnodex.xyz"),
   title: {
-    default: "SP Nodex — Send Bitcoin. They get M-Pesa.",
+    default: "SP Nodex | Bitcoin & Digital Payment Solutions",
     template: "%s — SP Nodex",
   },
   description,
-  applicationName: "SP Nodex",
   keywords: [
     "SP Nodex",
     "Bitcoin Tanzania",
+    "Bitcoin payments",
     "Lightning Network",
+    "digital payments",
+    "financial technology",
     "M-Pesa",
-    "Vodacom",
-    "send Bitcoin to M-Pesa",
   ],
   authors: [{ name: "SP Nodex" }],
+  applicationName: "SP Nodex",
   openGraph: {
     type: "website",
     siteName: "SP Nodex",
-    title: "SP Nodex — Send Bitcoin. They get M-Pesa.",
-    description,
+    title: "SP Nodex | Bitcoin & Digital Payments",
+    description: "Building simpler Bitcoin and digital payment solutions.",
     images: [
       {
         url: "/assets/og.png",
         width: 1200,
         height: 630,
-        alt: "SP Nodex — Send Bitcoin. They get M-Pesa.",
+        alt: "SP Nodex — Spend Bitcoin. Get things done.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SP Nodex — Send Bitcoin. They get M-Pesa.",
-    description,
+    title: "SP Nodex | Bitcoin & Digital Payments",
+    description: "Building simpler Bitcoin and digital payment solutions.",
     images: ["/assets/og.png"],
   },
   icons: {
@@ -76,8 +71,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0b0d" },
-    { media: "(prefers-color-scheme: light)", color: "#f4efe4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e10" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
   ],
 };
 
@@ -89,7 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${display.variable} ${body.variable} ${mono.variable}`}>
+      <body className={`${inter.variable} ${mono.variable}`}>
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

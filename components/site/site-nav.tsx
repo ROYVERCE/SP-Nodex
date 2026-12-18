@@ -8,17 +8,23 @@ import { Logo } from "@/components/ui/logo";
 import { ThemeToggle } from "./theme-toggle";
 
 const primary = [
-  { href: "/", label: "Home", icon: "home" as IconName },
-  { href: "/about", label: "About us", icon: "users" as IconName },
-  { href: "/learn", label: "How it works", icon: "layers" as IconName },
-  { href: "/security", label: "Security", icon: "shield" as IconName },
-  { href: "/help", label: "Help center", icon: "help" as IconName },
-  { href: "/contact", label: "Contact", icon: "mail" as IconName },
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About us" },
+  { href: "/help", label: "Help center" },
+  { href: "/learn", label: "How it works" },
+  { href: "/contact", label: "Contact" },
 ];
 
-const legal = [
-  { href: "/terms", label: "Terms of Service", icon: "file" as IconName },
-  { href: "/privacy", label: "Privacy Policy", icon: "lock" as IconName },
+const drawerPrimary: { href: string; label: string; icon: IconName }[] = [
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/about", label: "About us", icon: "users" },
+  { href: "/help", label: "Help center", icon: "help" },
+  { href: "/contact", label: "Contact", icon: "mail" },
+];
+
+const legal: { href: string; label: string; icon: IconName }[] = [
+  { href: "/terms", label: "Terms of Service", icon: "file" },
+  { href: "/privacy", label: "Privacy Policy", icon: "lock" },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -83,17 +89,22 @@ export function SiteNav() {
           </Link>
           <nav className="nav-links" aria-label="Main">
             {primary.map((item) => (
-              <Link key={item.href} href={item.href} className="nav-link" aria-current={isActive(pathname, item.href) ? "page" : undefined}>
+              <Link
+                key={item.href}
+                href={item.href}
+                className="nav-link"
+                aria-current={isActive(pathname, item.href) ? "page" : undefined}
+              >
                 {item.label}
               </Link>
             ))}
           </nav>
           <div className="nav-actions">
             <ThemeToggle />
-            <Link href="/login" className="btn btn-ghost btn-sm nav-login">
+            <Link href="/login" className="btn btn-secondary btn-sm nav-login">
               Log in
             </Link>
-            <Link href="/create" className="btn btn-primary btn-sm btn-create">
+            <Link href="/create" className="btn btn-primary btn-sm nav-create">
               Create wallet
             </Link>
             <button
@@ -124,7 +135,7 @@ export function SiteNav() {
             </button>
           </div>
           <nav className="drawer-nav" aria-label="Mobile">
-            {primary.map((item) => (
+            {drawerPrimary.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -145,11 +156,11 @@ export function SiteNav() {
             ))}
           </nav>
           <div className="drawer-cta">
-            <Link href="/create" className="btn btn-primary btn-block" onClick={() => setOpen(false)}>
-              Create wallet
-            </Link>
             <Link href="/login" className="btn btn-secondary btn-block" onClick={() => setOpen(false)}>
               Log in
+            </Link>
+            <Link href="/create" className="btn btn-primary btn-block" onClick={() => setOpen(false)}>
+              Create wallet
             </Link>
           </div>
         </div>
