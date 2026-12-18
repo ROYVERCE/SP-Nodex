@@ -345,7 +345,7 @@ export function SendFlow() {
           </div>
           <div>
             <span>Payout fee</span>
-            <strong>{quoted.providerFeePercent}%</strong>
+            <strong>{Number(quoted.providerFeePercent.toFixed(2))}%</strong>
           </div>
           <div>
             <span>SP Nodex fee</span>

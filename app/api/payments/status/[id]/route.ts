@@ -9,7 +9,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   try {
     const wallet = await currentWallet();
     if (!wallet) return fail(401, "unauthenticated", "Sign in required.");
-    if (!allow(clientIp(req), 20, 60_000)) {
+    if (!allow(`payments:status:${clientIp(req)}`, 20, 60_000)) {
       return fail(429, "rate_limited", "Too many status requests. Please try again shortly.");
     }
 

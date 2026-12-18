@@ -7,7 +7,7 @@ import { createWalletSchema } from "@/lib/validation";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  if (!allow(clientIp(req), 5, 60_000)) {
+  if (!allow(`wallet:create:${clientIp(req)}`, 5, 60_000)) {
     return fail(429, "rate_limited", "Too many wallet creation attempts. Please try again shortly.");
   }
 
