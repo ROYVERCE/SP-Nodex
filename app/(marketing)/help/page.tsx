@@ -16,7 +16,7 @@ const problems = [
   {
     question: "My payment is still waiting",
     answer:
-      "Open Activity in your wallet and check the status. Waiting means we have not seen your Bitcoin yet — check that your Lightning wallet actually sent the payment. If the invoice expired, create a new quote; do not pay an expired invoice.",
+      "Open Activity in your wallet and check the status. Waiting means we have not seen your Bitcoin yet. Check that your Lightning wallet actually sent the payment. If the invoice expired, create a new quote; do not pay an expired invoice.",
   },
   {
     question: "I paid but M-Pesa has not arrived",

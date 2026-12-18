@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
 });
 
 const values = [
-  { icon: "receipt" as const, title: "Clear pricing", body: "The fee and amount are shown before you pay — never after." },
+  { icon: "receipt" as const, title: "Clear pricing", body: "The fee and amount are shown before you pay, never after." },
   { icon: "key" as const, title: "Your keys, your Bitcoin", body: "SP Nodex is non-custodial. You pay from your own wallet." },
   { icon: "lock" as const, title: "Privacy by default", body: "No email and no password. We collect only what a payment needs." },
   { icon: "phone" as const, title: "Simple tools", body: "A phone number and an amount are enough to start." },
@@ -51,7 +51,7 @@ export default function AboutPage() {
             <h2>Why we built it</h2>
             <p>
               Traditional transfers can be slow and expensive. Bitcoin over Lightning settles in about a minute. The
-              missing piece was a local way to cash out — so we built the bridge to M-Pesa.
+              missing piece was a local way to cash out, so we built the bridge to M-Pesa.
             </p>
             <h2>Where we are now</h2>
             <p>

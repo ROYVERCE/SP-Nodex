@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://spnodex.xyz"),
   title: {
     default: "SP Nodex | Bitcoin & Digital Payment Solutions",
-    template: "%s — SP Nodex",
+    template: "%s | SP Nodex",
   },
   description,
   keywords: [
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
         url: "/assets/og.png",
         width: 1200,
         height: 630,
-        alt: "SP Nodex — Spend Bitcoin. Get things done.",
+        alt: "SP Nodex: Spend Bitcoin. Get things done.",
       },
     ],
   },

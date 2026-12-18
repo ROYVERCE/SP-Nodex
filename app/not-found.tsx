@@ -10,7 +10,7 @@ export default function NotFound() {
         <span>SP Nodex</span>
       </Link>
       <p className="kicker" style={{ marginTop: 40 }}>
-        404 — Lost in the mempool
+        404 / Lost in the mempool
       </p>
       <h1>This page never settled.</h1>
       <p className="lead">The address you followed does not exist. Your wallet and payments are unaffected.</p>

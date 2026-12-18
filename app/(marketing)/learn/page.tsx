@@ -17,7 +17,7 @@ const steps = [
   {
     n: "01",
     title: "Create or open your wallet",
-    body: "Tap Create wallet. You get a wallet ID like BTC-0000000000000000. Save it — it is your only login.",
+    body: "Tap Create wallet. You get a wallet ID like BTC-0000000000000000. Save it. It is your only login.",
   },
   {
     n: "02",
@@ -79,7 +79,7 @@ const safety = [
   {
     icon: "key" as const,
     title: "Guard your wallet ID",
-    body: "Anyone with it can open your wallet. Never share it — SP Nodex staff will never ask for it.",
+    body: "Anyone with it can open your wallet. Never share it. SP Nodex staff will never ask for it.",
   },
   {
     icon: "phone" as const,

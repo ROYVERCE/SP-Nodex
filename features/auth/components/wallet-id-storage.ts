@@ -1,6 +1,6 @@
 const KEY = "spnodex-wallet-id";
 
-/** The full wallet ID is only ever kept in this tab's sessionStorage — never on the server. */
+/** The full wallet ID is only ever kept in this tab's sessionStorage, never on the server. */
 export function rememberWalletId(id: string) {
   try {
     sessionStorage.setItem(KEY, id);

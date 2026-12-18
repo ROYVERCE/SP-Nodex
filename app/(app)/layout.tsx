@@ -2,7 +2,7 @@ import { requireWalletPage } from "@/features/auth/server/guard";
 import { AppShell } from "@/features/account/components/app-shell";
 
 export const metadata = {
-  title: { default: "Wallet", template: "%s — SP Nodex" },
+  title: { default: "Wallet", template: "%s | SP Nodex" },
   robots: { index: false, follow: false },
 };
 

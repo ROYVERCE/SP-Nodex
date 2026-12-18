@@ -11,7 +11,7 @@ export function pageMetadata({
   path: string;
   absoluteTitle?: boolean;
 }): Metadata {
-  const fullTitle = absoluteTitle ? title : `${title} — SP Nodex`;
+  const fullTitle = absoluteTitle ? title : `${title} | SP Nodex`;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,

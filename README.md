@@ -1,4 +1,4 @@
-# SP Nodex — Send Bitcoin. They get M-Pesa.
+# SP Nodex | Send Bitcoin. They get M-Pesa.
 
 SP Nodex is a Next.js 16 (App Router) app that lets you send Bitcoin over the Lightning Network and have anyone in Tanzania receive Vodacom M-Pesa in about a minute. No email, no password.
 
@@ -14,13 +14,13 @@ Open http://localhost:3000.
 
 ## Structure
 
-- `app/(marketing)/` — public pages (`/`, `/about`, `/learn`, `/security`, `/help`, `/contact`, `/terms`, `/privacy`), statically rendered.
-- `app/(auth)/` — `/login` and `/create`; redirects signed-in wallets to `/app`.
-- `app/(app)/` — authenticated wallet shell at `/app`, `/app/send`, `/app/activity`, `/app/settings`, `/app/help`.
-- `app/api/` — route handlers for wallet, quotes, invoices, status polling, receipts and transactions.
-- `components/ui/` — shared primitives; `components/site/` — public chrome.
-- `features/{auth,payments,transactions,receipts,account,marketing}/` — feature components, server logic and types.
-- `lib/` — API client, formatting, validation, rate limiting, Supabase client and SEO helpers.
+- `app/(marketing)/`: public pages (`/`, `/about`, `/learn`, `/security`, `/help`, `/contact`, `/terms`, `/privacy`), statically rendered.
+- `app/(auth)/`: `/login` and `/create`; redirects signed-in wallets to `/app`.
+- `app/(app)/`: authenticated wallet shell at `/app`, `/app/send`, `/app/activity`, `/app/settings`, `/app/help`.
+- `app/api/`: route handlers for wallet, quotes, invoices, status polling, receipts and transactions.
+- `components/ui/`: shared primitives; `components/site/`: public chrome.
+- `features/{auth,payments,transactions,receipts,account,marketing}/`: feature components, server logic and types.
+- `lib/`: API client, formatting, validation, rate limiting, Supabase client and SEO helpers.
 
 Server Components fetch initial data; Client Components handle forms, polling and interactive UI. All database access, secrets and business logic stay server-only (`server-only`), and every protected route/API checks the session and scopes queries by `wallet_id`.
 

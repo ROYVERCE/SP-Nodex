@@ -103,7 +103,7 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
           </span>
           <span className="wallet-row-main">
             <strong>Copy wallet ID</strong>
-            <small>Keep it private — it is your login</small>
+            <small>Keep it private. It is your login</small>
           </span>
           <Icon name="chev" className="wallet-row-chev" />
         </button>

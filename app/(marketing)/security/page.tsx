@@ -46,7 +46,7 @@ const duties = [
   "Keep your wallet ID private. We will never ask for it.",
   "Check the number, the recipient name and the amount before paying.",
   "Only pay invoices created inside SP Nodex, and only while they are fresh.",
-  "Only use spnodex.xyz — our address is the one you are on now.",
+  "Only use spnodex.xyz, our address is the one you are on now.",
 ];
 
 export default function SecurityPage() {
