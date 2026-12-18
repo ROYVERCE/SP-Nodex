@@ -89,8 +89,36 @@ const faqs = [
 ];
 
 export default function HomePage() {
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: "SP Nodex",
+      url: "https://spnodex.xyz/",
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web",
+      description:
+        "Send Bitcoin over the Lightning Network and let anyone in Tanzania receive Vodacom M-Pesa in about a minute.",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "TZS" },
+      areaServed: { "@type": "Country", name: "Tanzania" },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    },
+  ];
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <section className="hero">
         <div className="hero-glow" aria-hidden="true" />
         <div className="wrap hero-grid">
