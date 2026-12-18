@@ -1,6 +1,7 @@
+import "server-only";
 import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
-import { db } from "../database/client";
+import { db } from "@/lib/database/client";
 
 export const COOKIE = "spnodex_session";
 const SESSION_DAYS = 7;

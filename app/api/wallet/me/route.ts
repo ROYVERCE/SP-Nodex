@@ -1,4 +1,4 @@
-import { currentWallet } from "@/lib/auth";
+import { currentWallet } from "@/features/auth/server/session";
 import { fail, ok } from "@/lib/security";
 
 export async function GET() {

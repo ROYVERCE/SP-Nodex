@@ -1,5 +1,5 @@
-import { currentWallet } from "@/lib/auth";
-import { getMetadata, estimateSats, ProviderError, PROVIDER_FEE_RATE } from "@/lib/chapsmart";
+import { currentWallet } from "@/features/auth/server/session";
+import { getMetadata, estimateSats, ProviderError, PROVIDER_FEE_RATE } from "@/features/payments/server/chapsmart";
 import { allow, clientIp, fail, ok } from "@/lib/security";
 import { isVodacomMpesa, normalizeTzPhone, quoteSchema } from "@/lib/validation";
 

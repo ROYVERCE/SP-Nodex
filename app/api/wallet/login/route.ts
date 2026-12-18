@@ -1,4 +1,4 @@
-import { hashWalletId, startSession } from "@/lib/auth";
+import { hashWalletId, startSession } from "@/features/auth/server/session";
 import { db } from "@/lib/database/client";
 import { allow, clientIp, fail, ok } from "@/lib/security";
 import { loginSchema } from "@/lib/validation";

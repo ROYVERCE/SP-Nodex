@@ -1,4 +1,4 @@
-import { endSession } from "@/lib/auth";
+import { endSession } from "@/features/auth/server/session";
 import { fail, ok } from "@/lib/security";
 
 export async function POST() {

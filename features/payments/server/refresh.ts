@@ -1,5 +1,6 @@
+import "server-only";
 import { db } from "@/lib/database/client";
-import { ProviderError, verifyInvoice } from "@/lib/chapsmart";
+import { ProviderError, verifyInvoice } from "@/features/payments/server/chapsmart";
 
 export const TERMINAL = new Set(["delivered", "expired", "failed"]);
 const POLL_MIN_MS = 4_000;               // provider allows 30 req/min per IP

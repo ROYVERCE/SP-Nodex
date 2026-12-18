@@ -1,3 +1,4 @@
+import "server-only";
 export function paymentResponse(row: any) {
   return {
     id: row.id,

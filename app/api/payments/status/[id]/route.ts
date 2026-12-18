@@ -1,6 +1,6 @@
-import { currentWallet } from "@/lib/auth";
+import { currentWallet } from "@/features/auth/server/session";
 import { db } from "@/lib/database/client";
-import { refreshPayment } from "@/lib/payments/refresh";
+import { refreshPayment } from "@/features/payments/server/refresh";
 import { allow, clientIp, fail, ok } from "@/lib/security";
 
 export const runtime = "nodejs";

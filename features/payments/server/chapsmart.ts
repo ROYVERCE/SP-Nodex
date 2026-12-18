@@ -1,5 +1,6 @@
+import "server-only";
 import { decode } from "light-bolt11-decoder";
-import { allow } from "../security";
+import { allow } from "@/lib/security";
 
 // Source of truth: https://github.com/bmosha00/chapsmart-lnurl (LNURL-pay + LUD-21 verify).
 const BASE = (process.env.CHAPSMART_BASE_URL ?? "https://chapsmart.com/.well-known/lnurlp").replace(/\/$/, "");

@@ -1,7 +1,7 @@
-import { currentWallet } from "@/lib/auth";
+import { currentWallet } from "@/features/auth/server/session";
 import { db } from "@/lib/database/client";
-import { refreshPayment, TERMINAL } from "@/lib/payments/refresh";
-import { transactionResponse } from "@/lib/payments/response";
+import { refreshPayment, TERMINAL } from "@/features/payments/server/refresh";
+import { transactionResponse } from "@/features/payments/server/response";
 import { fail, ok } from "@/lib/security";
 
 export const runtime = "nodejs";

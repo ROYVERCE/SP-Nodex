@@ -1,12 +1,12 @@
-import { currentWallet } from "@/lib/auth";
+import { currentWallet } from "@/features/auth/server/session";
 import {
   invoiceIdFromVerifyUrl,
   ProviderError,
   readInvoice,
   requestInvoice,
-} from "@/lib/chapsmart";
+} from "@/features/payments/server/chapsmart";
 import { db } from "@/lib/database/client";
-import { paymentResponse } from "@/lib/payments/response";
+import { paymentResponse } from "@/features/payments/server/response";
 import { allow, clientIp, fail, ok } from "@/lib/security";
 import { isVodacomMpesa, normalizeTzPhone, quoteSchema, idempotencyKeySchema, maskPhone } from "@/lib/validation";
 

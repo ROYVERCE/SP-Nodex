@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generateWalletId, hashWalletId, startSession } from "@/lib/auth";
+import { generateWalletId, hashWalletId, startSession } from "@/features/auth/server/session";
 import { db } from "@/lib/database/client";
 import { allow, clientIp, fail } from "@/lib/security";
 import { createWalletSchema } from "@/lib/validation";

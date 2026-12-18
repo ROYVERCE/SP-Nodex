@@ -1,3 +1,4 @@
+import "server-only";
 import { NextResponse } from "next/server";
 
 const buckets = new Map<string, number[]>();
