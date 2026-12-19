@@ -8516,3 +8516,380 @@ details[open] > summary .faq-icon {
   top: auto;
   bottom: 26%;
 }
+
+/* ==========================================================================
+   57. Converter, studio and bento, second pass
+   ========================================================================== */
+
+.convert {
+  padding-block: clamp(24px, 4vw, 56px);
+}
+
+.convert-card {
+  position: relative;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 48px) clamp(20px, 4vw, 56px) clamp(22px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* A dot field that fades in from the Shillings side. */
+.convert-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--line-3) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(60% 90% at 85% 40%, #000, transparent);
+  -webkit-mask-image: radial-gradient(60% 90% at 85% 40%, #000, transparent);
+  opacity: 0.7;
+}
+
+.convert-inner {
+  justify-content: space-between;
+}
+
+.convert-value {
+  animation: none;
+  font-size: clamp(2.5rem, 6.4vw, 4.75rem);
+}
+
+.convert-label {
+  font-size: 0.8125rem;
+}
+
+.convert-equals {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 26px 0 0;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: #0a0a0a;
+  box-shadow: 0 0 0 8px var(--accent-soft);
+}
+
+.convert-equals i {
+  display: none;
+}
+
+.convert-equals .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.convert-picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: clamp(26px, 3.5vw, 38px);
+}
+
+.convert-picks button {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--panel-2);
+  color: var(--text-2);
+  font: 500 0.8125rem/1 var(--font-mono), ui-monospace, monospace;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.convert-picks button:active {
+  transform: scale(0.96);
+}
+
+.convert-picks button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .convert-picks button:not([aria-pressed="true"]):hover {
+    background: var(--elevated);
+    color: var(--text);
+  }
+}
+
+.convert-foot {
+  margin-top: 16px;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 760px) {
+  .convert-equals {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    transform: rotate(90deg);
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+
+  .convert-side-end {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .convert-picks {
+    justify-content: flex-start;
+  }
+
+  .convert-foot {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+/* Studio: the cards say the order; no wires between them. */
+.studio-rail {
+  display: none;
+}
+
+/* Bento: the picture and the words share one surface. */
+.bento-visual {
+  border-bottom: 0;
+  height: 200px;
+  padding-bottom: 6px;
+}
+
+.bento-text {
+  padding-top: 8px;
+}
+
+/* Wallets: names light up in turn, as if each one is paying. */
+.wallet-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  max-width: 300px;
+}
+
+.wallet-cloud li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--panel-2);
+  font-size: 0.75rem;
+  color: var(--text-2);
+  animation: wallet-turn 8s ease infinite;
+  animation-delay: calc(var(--i) * 1s);
+}
+
+.wallet-cloud .partner-mark {
+  width: 15px;
+  height: 15px;
+  filter: grayscale(1);
+  opacity: 0.6;
+  animation: wallet-mark 8s ease infinite;
+  animation-delay: calc(var(--i) * 1s);
+}
+
+@keyframes wallet-turn {
+  0%,
+  14%,
+  100% {
+    background: var(--panel-2);
+    color: var(--text-2);
+  }
+  3%,
+  10% {
+    background: var(--elevated);
+    color: var(--text);
+  }
+}
+
+@keyframes wallet-mark {
+  0%,
+  14%,
+  100% {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+  3%,
+  10% {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+/* Settlement: a ring that runs one minute in ten seconds. */
+.clock-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+}
+
+.clock-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.clock-ring circle {
+  fill: none;
+  stroke-width: 3;
+  stroke: var(--panel-2);
+}
+
+.clock-ring circle + circle {
+  stroke: var(--accent-fill);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: clock-run 6s var(--ease-in-out) infinite;
+}
+
+@keyframes clock-run {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  70%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.clock-ring .bento-figure {
+  font-size: 2.5rem;
+  text-align: center;
+}
+
+.clock-ring .bento-figure small {
+  margin-top: 4px;
+  font-size: 0.6875rem;
+}
+
+/* Amounts: five bars, from the smallest transfer to the largest. */
+.amount-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  height: 140px;
+}
+
+.amount-bars span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 100%;
+}
+
+.amount-bars i {
+  display: block;
+  width: 34px;
+  height: calc(var(--h) * 1%);
+  min-height: 8px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  transform-origin: bottom;
+  animation: bar-rise 900ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 90ms);
+  animation-timeline: view();
+  animation-range: entry 10% cover 40%;
+}
+
+.amount-bars span:last-child i {
+  background: var(--accent-fill);
+}
+
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+
+.amount-bars small {
+  font: 500 0.6875rem/1 var(--font-mono), ui-monospace, monospace;
+  color: var(--text-3);
+}
+
+.amount-bars span:last-child small {
+  color: var(--text);
+}
+
+/* The ID, being turned into the thing we keep. */
+.hash-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.hash-tag {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--panel-2);
+  font-size: 0.6875rem;
+  line-height: 24px;
+  color: var(--text-2);
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+.hash-box[data-stored] .hash-tag {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.hash-box code {
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  font: 500 0.875rem/1 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hash-box[data-stored] code {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-cloud li,
+  .wallet-cloud .partner-mark,
+  .clock-ring circle + circle,
+  .amount-bars i {
+    animation: none;
+  }
+
+  .clock-ring circle + circle {
+    stroke-dashoffset: 0;
+  }
+}

@@ -5,6 +5,7 @@ import { PartnerMark } from "@/components/ui/partner-mark";
 import { GridTexture } from "@/components/ui/texture";
 import { AppPreview } from "@/features/marketing/components/app-preview";
 import { PoweredBy } from "@/features/marketing/components/powered-by";
+import { HashScramble } from "@/features/marketing/components/hash-scramble";
 import { RateBand } from "@/features/marketing/components/rate-band";
 import { pageMetadata } from "@/lib/seo";
 
@@ -197,20 +198,20 @@ export default function HomePage() {
           <div className="bento">
             <article className="bento-card">
               <div className="bento-visual">
-                <div className="route">
-                  <span className="route-node">
-                    <PartnerMark name="lightning" />
-                    Your wallet
-                  </span>
-                  <span className="route-wire" aria-hidden="true" />
-                  <span className="route-node">
-                    <PartnerMark name="mpesa" />
-                  </span>
-                </div>
+                <ul className="wallet-cloud" aria-label="Wallets that work">
+                  {["Phoenix", "Wallet of Satoshi", "Muun", "Breez", "Blink", "Zeus", "Alby", "Your own node"].map(
+                    (name, i) => (
+                      <li key={name} style={{ ["--i" as string]: i }}>
+                        <PartnerMark name="lightning" />
+                        {name}
+                      </li>
+                    ),
+                  )}
+                </ul>
               </div>
               <div className="bento-text">
                 <strong>Any Lightning wallet</strong>
-                <p>Phoenix, Muun, Wallet of Satoshi, your own node. If it pays an invoice, it works here.</p>
+                <p>If it can pay a Lightning invoice, it works here. Nothing to install, nothing to connect.</p>
               </div>
             </article>
 
@@ -259,10 +260,16 @@ export default function HomePage() {
 
             <article className="bento-card">
               <div className="bento-visual">
-                <p className="bento-figure">
-                  60s
-                  <small>typical settlement</small>
-                </p>
+                <div className="clock-ring" aria-hidden="true">
+                  <svg viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" />
+                    <circle cx="60" cy="60" r="52" pathLength="100" />
+                  </svg>
+                  <p className="bento-figure">
+                    60s
+                    <small>typical settlement</small>
+                  </p>
+                </div>
               </div>
               <div className="bento-text">
                 <strong>About a minute</strong>
@@ -272,10 +279,20 @@ export default function HomePage() {
 
             <article className="bento-card">
               <div className="bento-visual">
-                <p className="bento-figure">
-                  100k
-                  <small>maximum per transfer</small>
-                </p>
+                <div className="amount-bars" aria-hidden="true">
+                  {[
+                    { label: "2.5k", h: 10 },
+                    { label: "10k", h: 22 },
+                    { label: "25k", h: 40 },
+                    { label: "50k", h: 64 },
+                    { label: "100k", h: 100 },
+                  ].map((bar, i) => (
+                    <span key={bar.label} style={{ ["--h" as string]: bar.h, ["--i" as string]: i }}>
+                      <i />
+                      <small>{bar.label}</small>
+                    </span>
+                  ))}
+                </div>
               </div>
               <div className="bento-text">
                 <strong>Everyday amounts</strong>
@@ -285,17 +302,7 @@ export default function HomePage() {
 
             <article className="bento-card">
               <div className="bento-visual">
-                <div className="route">
-                  <span className="route-node">
-                    <Icon name="key" />
-                    Wallet ID
-                  </span>
-                  <span className="route-wire" aria-hidden="true" />
-                  <span className="route-node">
-                    <Icon name="lock" />
-                    Hashed
-                  </span>
-                </div>
+                <HashScramble />
               </div>
               <div className="bento-text">
                 <strong>Your ID is the login</strong>
