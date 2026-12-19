@@ -10603,3 +10603,33 @@ details[open] > summary .faq-icon {
   width: 0.62em;
   text-align: center;
 }
+
+/* Key and value rows sit on a shared well instead of between rules. */
+.studio-kv {
+  border-top: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+
+.studio-kv + .studio-kv {
+  margin-top: -6px;
+}
+
+.mini-receipt-head {
+  border-bottom: 0;
+}
+
+.mini-receipt-stamp {
+  border-top: 0;
+}
+
+.route-label {
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .route-label {
+    text-align: left;
+  }
+}
