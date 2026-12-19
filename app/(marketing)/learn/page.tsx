@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { StatusPill } from "@/components/ui/status-pill";
 import { FaqList } from "@/features/marketing/components/faq-list";
 import { DocCta, PageHead } from "@/features/marketing/components/page-head";
+import { StatusCycle } from "@/features/marketing/components/visuals/status-cycle";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -66,7 +67,8 @@ const bitcoin101 = [
   },
   {
     question: "What is a Lightning wallet?",
-    answer: "An app that holds your Bitcoin and pays invoices. Try Wallet of Satoshi, Alby, Phoenix, BlueWallet or Fedi.",
+    answer:
+      "An app that holds your Bitcoin and pays invoices. Try Wallet of Satoshi, Alby, Phoenix, BlueWallet or Fedi.",
   },
 ];
 
@@ -101,7 +103,8 @@ const faqs = [
   },
   {
     question: "Does SP Nodex hold my Bitcoin?",
-    answer: "No. You pay a Lightning invoice straight from your own Lightning wallet. Your Bitcoin stays with you until the moment you pay.",
+    answer:
+      "No. You pay a Lightning invoice straight from your own Lightning wallet. Your Bitcoin stays with you until the moment you pay.",
   },
   {
     question: "How much does it cost?",
@@ -130,11 +133,13 @@ const faqs = [
   },
   {
     question: "Which Lightning wallets work?",
-    answer: "Any wallet that can pay a BOLT11 Lightning invoice, for example Wallet of Satoshi, Alby, Phoenix, BlueWallet or Fedi.",
+    answer:
+      "Any wallet that can pay a BOLT11 Lightning invoice, for example Wallet of Satoshi, Alby, Phoenix, BlueWallet or Fedi.",
   },
   {
     question: "Can I pay on-chain or with USDT?",
-    answer: "Not yet. Today SP Nodex works over Lightning only. On-chain Bitcoin and USDT are planned and will be announced on our social pages first.",
+    answer:
+      "Not yet. Today SP Nodex works over Lightning only. On-chain Bitcoin and USDT are planned and will be announced on our social pages first.",
   },
   {
     question: "I lost my wallet ID.",
@@ -155,8 +160,9 @@ const faqs = [
 
 export default function LearnPage() {
   return (
-    <>
+    <div className="home inner inner-learn">
       <PageHead
+        visual={<StatusCycle />}
         kicker="Learn"
         title="How SP Nodex works"
         lead="Everything about sending Bitcoin to M-Pesa, Lightning payments and staying safe, in one place."
@@ -198,9 +204,7 @@ export default function LearnPage() {
           <div className="faq-intro">
             <p className="kicker">Bitcoin in plain words</p>
             <h2 className="learn-h2">No jargon, just the basics.</h2>
-            <p className="lead">
-              Six short answers that cover everything you need before your first payment.
-            </p>
+            <p className="lead">Six short answers that cover everything you need before your first payment.</p>
           </div>
           <FaqList items={bitcoin101} />
         </div>
@@ -248,6 +252,6 @@ export default function LearnPage() {
       </section>
 
       <DocCta />
-    </>
+    </div>
   );
 }

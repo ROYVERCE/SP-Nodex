@@ -8409,8 +8409,8 @@ details[open] > summary .faq-icon {
 }
 
 .phone-avatar-sm {
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   margin-left: auto;
   font-size: 0.5625rem;
   opacity: 0;
@@ -11146,4 +11146,2592 @@ html {
 
 .about-statements span {
   padding-top: 10px;
+}
+
+/* ==========================================================================
+   67. The home page, refined
+   Everything here is scoped to .home. Surfaces get a lit top edge and a
+   hairline instead of flat fills; the phone becomes hardware; motion is one
+   entrance, the film, and things answering the hand.
+   ========================================================================== */
+
+@property --rx {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --ry {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.home {
+  --hairline: rgba(255, 255, 255, 0.075);
+  --hairline-2: rgba(255, 255, 255, 0.12);
+  --lit: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --sheen: none;
+  --drop: 0 1px 2px rgba(0, 0, 0, 0.35), 0 40px 80px -48px rgba(0, 0, 0, 0.85);
+  --ease-film: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="light"] .home {
+  --hairline: rgba(10, 10, 11, 0.085);
+  --hairline-2: rgba(10, 10, 11, 0.14);
+  --lit: inset 0 1px 0 #ffffff;
+  --sheen: none;
+  --drop: 0 1px 2px rgba(10, 10, 11, 0.06), 0 28px 60px -40px rgba(10, 10, 11, 0.25);
+}
+
+/* --- Hero copy ----------------------------------------------------------- */
+
+.home .hero-copy > h1 {
+  animation: none;
+}
+
+.home .hero h1 {
+  margin-top: 0;
+  font-size: clamp(3rem, 6.4vw, 5.6rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.058em;
+  color: var(--text);
+}
+
+.home .hero h1 .h-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  color: inherit;
+}
+
+[data-theme="light"] .home .hero h1 {
+  color: #a3a3a3;
+}
+
+@keyframes line-up {
+  from {
+    translate: 0 108%;
+  }
+}
+
+.home .hero-lead {
+  max-width: 44ch;
+  margin-top: 26px;
+  font-size: clamp(1rem, 1.2vw, 1.0938rem);
+  line-height: 1.62;
+  color: var(--text-2);
+}
+
+.home .hero-actions {
+  margin-top: 34px;
+  gap: 10px;
+}
+
+.home .btn {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.home .btn:active {
+  transform: scale(0.97);
+}
+
+.home .btn-primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 10px 22px -12px rgba(255, 199, 0, 0.55);
+}
+
+.home .btn-secondary {
+  border-color: var(--hairline-2);
+  background: var(--sheen), var(--panel);
+  box-shadow: var(--lit);
+}
+
+.home .btn .glyph {
+  transition: translate 240ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home .btn:hover .glyph {
+    translate: 3px 0;
+  }
+}
+
+.home .hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hairline);
+}
+
+.home .hero-facts > div {
+  padding-right: clamp(16px, 2vw, 28px);
+  margin-right: clamp(16px, 2vw, 28px);
+  border-right: 1px solid var(--hairline);
+}
+
+.home .hero-facts > div:last-child {
+  margin-right: 0;
+  padding-right: 0;
+  border-right: 0;
+}
+
+.home .hero-facts dt {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.home .hero-facts dd {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--text);
+}
+
+/* --- The phone: hardware ------------------------------------------------- */
+
+.home .device-stage {
+  perspective: 1600px;
+  transition:
+    --rx 900ms var(--ease-film),
+    --ry 900ms var(--ease-film);
+}
+
+.home .device {
+  padding: 8px;
+  border: 0;
+  border-radius: 53px;
+  background: #1e1e21;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1.5px rgba(0, 0, 0, 0.55),
+    inset 0 2px 1px -1px rgba(255, 255, 255, 0.35),
+    0 2px 3px rgba(0, 0, 0, 0.4),
+    0 70px 110px -50px rgba(0, 0, 0, 0.85);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  animation: device-in 1400ms var(--ease-film) 220ms both;
+}
+
+[data-theme="light"] .home .device {
+  background: #d6d6da;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1.5px rgba(10, 10, 11, 0.18),
+    0 2px 3px rgba(10, 10, 11, 0.12),
+    0 60px 100px -50px rgba(10, 10, 11, 0.45);
+}
+
+@keyframes device-in {
+  from {
+    opacity: 0;
+    translate: 0 56px;
+    rotate: x 16deg;
+    scale: 0.96;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home .hero-art:hover .device {
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+  }
+}
+
+/* The black border under the glass, then the screen. */
+.home .device-screen {
+  border-radius: 45px;
+  box-shadow:
+    0 0 0 4px #030303,
+    0 0 0 5px rgba(255, 255, 255, 0.04);
+}
+
+.home .device-btn {
+  position: absolute;
+  z-index: -1;
+  width: 4px;
+  border-radius: 2px;
+  background: #3a3a3f;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="light"] .home .device-btn {
+  background: #b8b8be;
+  box-shadow: inset 0 0 0 0.5px rgba(10, 10, 11, 0.18);
+}
+
+.home .device-btn-action {
+  left: -3px;
+  top: 17%;
+  height: 5%;
+}
+
+.home .device-btn-up {
+  left: -3px;
+  top: 25%;
+  height: 9.5%;
+}
+
+.home .device-btn-down {
+  left: -3px;
+  top: 37%;
+  height: 9.5%;
+}
+
+.home .device-btn-side {
+  right: -3px;
+  top: 28%;
+  height: 15%;
+}
+
+/* --- The phone: software ------------------------------------------------- */
+
+.home .device-time {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  padding-left: 6px;
+}
+
+.home .device-island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 30%;
+  height: 25px;
+  margin-left: 0;
+  padding: 0 9px 0 7px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #000000;
+  overflow: hidden;
+  transition:
+    width 620ms var(--spring),
+    height 620ms var(--spring);
+}
+
+.home .device-island[data-activity] {
+  width: 41%;
+  height: 27px;
+}
+
+.home .island-lead,
+.home .island-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity 160ms ease,
+    scale 160ms ease;
+}
+
+.home .device-island[data-activity] .island-lead,
+.home .device-island[data-activity] .island-trail {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 240ms ease 200ms,
+    scale 420ms var(--spring) 200ms;
+}
+
+.home .island-lead .partner-wordmark {
+  width: 32px;
+  height: 10px;
+}
+
+.home .island-lead .glyph {
+  width: 14px;
+  height: 14px;
+  color: #ffc700;
+}
+
+.home .island-trail b {
+  font: 600 0.65rem/1 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.home .device-island[data-activity="done"] .island-trail {
+  color: #3ccb7f;
+}
+
+.home .device-island[data-activity="done"] .island-trail b {
+  color: #3ccb7f;
+}
+
+.home .island-trail .glyph {
+  width: 12px;
+  height: 12px;
+}
+
+.home .island-spin {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.6px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #ffffff;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Screens push in from the right, the way a navigation stack does. */
+.home .device-view {
+  animation: push-in 560ms var(--ease-film) both;
+}
+
+@keyframes push-in {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+
+/* A fingertip: where the person touched, for the length of a touch. */
+.home .phone-key,
+.home .device-cta {
+  position: relative;
+}
+
+.home .phone-key[data-down]::after,
+.home .device-cta[data-press]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  animation: touch 460ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+.home .device-cta[data-press]::after {
+  left: 58%;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+[data-theme="light"] .home .phone-key[data-down]::after {
+  background: rgba(10, 10, 11, 0.12);
+}
+
+@keyframes touch {
+  from {
+    scale: 0.35;
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+.home .float-chip,
+.home .float-sms {
+  border-color: var(--hairline-2);
+  background: var(--sheen), var(--panel);
+  box-shadow:
+    var(--lit),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* --- Section heads ------------------------------------------------------- */
+
+.home .head-row h2 {
+  font-size: clamp(2rem, 4.2vw, 3.3rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.home .head-row p {
+  max-width: 40ch;
+  color: var(--text-2);
+}
+
+/* --- The route ----------------------------------------------------------- */
+
+.home .route-glyph {
+  border-color: var(--hairline-2);
+  background: var(--sheen), var(--panel);
+  box-shadow:
+    var(--lit),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 12px 24px -16px rgba(0, 0, 0, 0.7);
+}
+
+/* --- The converter ------------------------------------------------------- */
+
+.home .convert-card {
+  border-color: var(--hairline);
+  background: var(--sheen), var(--panel);
+  box-shadow: var(--lit), var(--drop);
+}
+
+.home .convert-card::before {
+  display: none;
+}
+
+.home .convert-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+}
+
+.home .convert-equals {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 8px 18px -8px rgba(255, 199, 0, 0.5);
+}
+
+.home .convert-picks button {
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.home .convert-picks button[aria-pressed="true"] {
+  box-shadow: none;
+}
+
+/* --- The studio ---------------------------------------------------------- */
+
+.home .studio {
+  border-color: var(--hairline);
+  background: var(--sheen), var(--panel);
+  box-shadow: var(--lit), var(--drop);
+}
+
+.home .studio-dots {
+  display: none;
+}
+
+.home .studio-card {
+  border-color: var(--hairline);
+  background: var(--bg);
+  box-shadow:
+    var(--lit),
+    0 24px 40px -32px rgba(0, 0, 0, 0.8);
+}
+
+.home .studio-step-text span {
+  color: var(--text-3);
+}
+
+.home .studio-head .glyph {
+  width: 16px;
+  height: 16px;
+}
+
+/* --- The bento ----------------------------------------------------------- */
+
+.home .bento {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "wallets wallets receipt"
+    "fee clock receipt"
+    "amounts amounts id";
+  gap: 14px;
+}
+
+.home .bento-wallets {
+  grid-area: wallets;
+}
+.home .bento-receipt {
+  grid-area: receipt;
+}
+.home .bento-fee {
+  grid-area: fee;
+}
+.home .bento-clock {
+  grid-area: clock;
+}
+.home .bento-amounts {
+  grid-area: amounts;
+}
+.home .bento-id {
+  grid-area: id;
+}
+
+.home .bento-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  background: var(--sheen), var(--panel);
+  box-shadow: var(--lit);
+}
+
+.home .bento-visual {
+  height: 220px;
+  padding: 20px;
+}
+
+.home .bento-text {
+  padding: 4px 22px 22px;
+}
+
+.home .bento-text strong {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.home .bento-text p {
+  max-width: 46ch;
+  font-size: 0.84rem;
+  color: var(--text-2);
+}
+
+/* Wallets: two rows drifting past in opposite directions. */
+.home .wallet-marquee {
+  display: grid;
+  gap: 10px;
+  width: calc(100% + 40px);
+  margin-inline: -20px;
+}
+
+.home .wallet-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+
+.home .wallet-track[data-dir="rev"] {
+  animation-direction: reverse;
+  animation-duration: 46s;
+}
+
+.home .wallet-track ul {
+  display: flex;
+  gap: 10px;
+  padding-right: 10px;
+}
+
+.home .wallet-track li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 18px 0 7px;
+  border: 1px solid var(--hairline);
+  border-radius: 15px;
+  background: var(--sheen), var(--bg);
+  box-shadow: var(--lit);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.home .wallet-tile {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #222225;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #f2f2f2;
+}
+
+[data-theme="light"] .home .wallet-tile {
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 10, 11, 0.09),
+    0 1px 2px rgba(10, 10, 11, 0.06);
+  color: var(--text);
+}
+
+.home .wallet-tile .glyph {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home .bento-wallets:hover .wallet-track {
+    animation-play-state: paused;
+  }
+}
+
+/* The receipt: a thermal slip, set down a little crooked. */
+.home .bento-receipt .bento-visual {
+  flex: 1;
+  height: auto;
+  min-height: 400px;
+  padding: 30px 24px 8px;
+  place-items: start center;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0 26px 22px rgba(0, 0, 0, 0.45));
+}
+
+[data-theme="light"] .home .bento-receipt .bento-visual {
+  filter: drop-shadow(0 1px 1px rgba(10, 10, 11, 0.12)) drop-shadow(0 22px 20px rgba(10, 10, 11, 0.14));
+}
+
+.home .paper {
+  --ink: #171716;
+  --ink-2: #6d6c66;
+  --dash: #bdbcb4;
+  position: relative;
+  width: 100%;
+  max-width: 252px;
+  padding: 22px 20px 30px;
+  background: #f4f3ef;
+  color: var(--ink);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  rotate: -2.5deg;
+  transform-origin: 50% 0;
+  transition:
+    rotate 800ms var(--spring),
+    translate 800ms var(--spring);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) 50% / 12px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) 50% / 12px 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home .bento-receipt:hover .paper {
+    rotate: 0deg;
+    translate: 0 -6px;
+  }
+}
+
+.home .paper-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--dash);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.home .paper-head b {
+  font-weight: 700;
+}
+
+.home .paper-head span {
+  font-size: 0.56rem;
+  color: var(--ink-2);
+}
+
+.home .paper-rows {
+  padding-block: 8px;
+  border-bottom: 1px dashed var(--dash);
+}
+
+.home .paper-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 4px;
+}
+
+.home .paper-rows dt {
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.home .paper-rows dd {
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.home .paper-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 12px 10px;
+  border-bottom: 3px double var(--ink);
+}
+
+.home .paper-total span {
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.home .paper-total b {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.home .paper-stamp {
+  width: max-content;
+  margin: 16px 6px 0 auto;
+  padding: 3px 9px;
+  border: 2px solid #1d8a53;
+  border-radius: 5px;
+  color: #1d8a53;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  rotate: -13deg;
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+}
+
+.home .paper-code {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  height: 30px;
+  margin-top: 14px;
+}
+
+.home .paper-code i {
+  width: calc(var(--w) * 1.6px);
+  background: var(--ink);
+}
+
+/* Fee: the one charge there is, beside the one there isn't. */
+.home .fee-compare {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 230px;
+}
+
+.home .fee-compare .bento-figure {
+  margin-bottom: 6px;
+  font-size: clamp(3.5rem, 6vw, 4.6rem);
+  letter-spacing: -0.065em;
+}
+
+.home .fee-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px 10px;
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
+.home .fee-line b {
+  font: 500 0.75rem/1.2 var(--font-mono), ui-monospace, monospace;
+  color: var(--text);
+}
+
+.home .fee-line[data-zero] b {
+  color: var(--accent);
+}
+
+.home .fee-line i {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.home .fee-line i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--text-3);
+}
+
+.home .fee-line[data-zero] i::after {
+  width: 6px;
+  background: var(--accent-fill);
+}
+
+/* Settlement: a dial with its minute marks. */
+.home .clock-ring {
+  width: 156px;
+  height: 156px;
+}
+
+.home .clock-ticks {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--text-3) 0 0.8deg, transparent 0.8deg 6deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 26px), #000 calc(100% - 26px) calc(100% - 20px), transparent calc(100% - 20px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 26px), #000 calc(100% - 26px) calc(100% - 20px), transparent calc(100% - 20px));
+  opacity: 0.6;
+}
+
+.home .clock-ring .bento-figure {
+  font-size: 2.6rem;
+  letter-spacing: -0.06em;
+}
+
+/* Amounts: wider bars now there is room for them. */
+.home .amount-bars {
+  gap: clamp(12px, 2.6vw, 26px);
+  height: 160px;
+}
+
+.home .amount-bars i {
+  width: clamp(36px, 5vw, 60px);
+  border-radius: 10px;
+  background: var(--sheen), var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.home .amount-bars span:last-child i {
+  background: var(--accent-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* The ID becoming a hash. */
+.home .hash-box code {
+  border: 1px solid var(--hairline);
+  box-shadow: var(--lit);
+}
+
+/* --- The yellow band ----------------------------------------------------- */
+
+.home .cta-band {
+  padding: clamp(32px, 5vw, 64px);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+
+.home .cta-band h2 {
+  font-size: clamp(2rem, 4.2vw, 3.3rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.home .cta-band-button {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 14px 28px -14px rgba(0, 0, 0, 0.7);
+}
+
+/* --- Entrances ----------------------------------------------------------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home .head-row,
+    .home .convert-card,
+    .home .studio,
+    .home .bento-card {
+      animation: reveal 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 20%;
+    }
+
+    .home .paper-stamp {
+      animation: stamp 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 52%;
+    }
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.9;
+  }
+  70% {
+    opacity: 0.85;
+    scale: 0.96;
+  }
+}
+
+/* --- Small screens ------------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .home .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "wallets wallets"
+      "receipt fee"
+      "receipt clock"
+      "amounts amounts"
+      "id id";
+  }
+}
+
+@media (max-width: 640px) {
+  .home .bento {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "wallets" "receipt" "fee" "clock" "amounts" "id";
+  }
+
+  .home .bento-receipt .bento-visual {
+    min-height: 0;
+    padding-bottom: 20px;
+  }
+
+  .home .hero-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, auto));
+    justify-content: start;
+  }
+
+  .home .hero-facts > div {
+    padding-right: 14px;
+    margin-right: 14px;
+  }
+
+  .home .hero-facts dd {
+    font-size: 0.8125rem;
+  }
+
+  .home .device-btn {
+    display: none;
+  }
+}
+
+/* --- Motion preferences -------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .home .device,
+  .home .device-view,
+  .home .wallet-track,
+  .home .island-spin,
+  .home .phone-key[data-down]::after,
+  .home .device-cta[data-press]::after {
+    animation: none;
+  }
+
+  .home .device-stage {
+    transition: none;
+  }
+
+  .home .paper {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   68. Counters and the route, with something moving through them
+   ========================================================================== */
+
+/* A till's counter: each digit is a drum of 0–9 that rolls to its place.
+   Drums further right settle first. */
+.odo,
+.odo i {
+  font-style: normal;
+}
+
+.odo {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.odo-drum {
+  position: relative;
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  /* Room for the descenders and the numerals' overshoot. */
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  box-sizing: content-box;
+}
+
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -1em));
+  transition: transform 900ms cubic-bezier(0.22, 1.2, 0.36, 1);
+  transition-delay: calc(var(--k) * 45ms);
+}
+
+.odo-strip i {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.odo-sep {
+  display: inline-block;
+}
+
+/* The route carries the payment: a tag rides from stop to stop, landing as
+   each stop lights, and turns from sats into Shillings at ChapSmart. */
+.route-track {
+  position: relative;
+}
+
+.route-token {
+  display: none;
+}
+
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .home .route-label {
+    margin-bottom: 64px;
+  }
+
+  .route-token {
+    position: absolute;
+    top: -44px;
+    left: 10%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    height: 28px;
+    padding: 0 11px;
+    translate: -50% 0;
+    border: 1px solid var(--line-3);
+    border-radius: 999px;
+    background: var(--panel);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 8px 20px -10px rgba(0, 0, 0, 0.7);
+    font: 600 0.75rem/1 var(--font-mono), ui-monospace, monospace;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    animation: token-ride 4s var(--ease-in-out) infinite;
+  }
+
+  /* A stem down to the stop it is over. */
+  .route-token::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1px;
+    height: 12px;
+    background: var(--line-3);
+  }
+
+  .route-token b {
+    grid-area: 1 / 1;
+    font-weight: 600;
+  }
+
+  .route-token b:first-child {
+    color: var(--text);
+    animation: token-sats 4s linear infinite;
+  }
+
+  .route-token b:last-child {
+    color: var(--accent);
+    animation: token-tzs 4s linear infinite;
+  }
+
+  /* The tag now does the dot's job. */
+  .home .route-hop i {
+    display: none;
+  }
+}
+
+@keyframes token-ride {
+  0% {
+    left: 10%;
+    opacity: 0;
+    scale: 0.9;
+  }
+  4%,
+  7.5% {
+    left: 10%;
+    opacity: 1;
+    scale: 1;
+  }
+  21.5%,
+  25% {
+    left: 30%;
+  }
+  39%,
+  42.5% {
+    left: 50%;
+  }
+  56.5%,
+  60% {
+    left: 70%;
+  }
+  74%,
+  86% {
+    left: 90%;
+    opacity: 1;
+    scale: 1;
+  }
+  92%,
+  100% {
+    left: 90%;
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@keyframes token-sats {
+  0%,
+  52% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  56%,
+  100% {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes token-tzs {
+  0%,
+  52% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  56%,
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odo-strip {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   69. Flat: no gradients anywhere on the home page
+   Light and depth come from flat fills, hairlines and shadows only.
+   ========================================================================== */
+
+.home .cta-band::before {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home .bento-card:hover {
+    border-color: var(--hairline-2);
+  }
+}
+
+/* The delivered card shows the message itself, without a coloured rule. */
+.home .device-sms {
+  border-left: 0;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+/* --- Headline, set letter by letter -------------------------------------- */
+
+.home .hero h1 .h-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.home .hero h1 .ch {
+  display: inline-block;
+  color: inherit;
+  animation: ch-up 900ms var(--ease-film) both;
+  animation-delay: calc(80ms + var(--i) * 28ms);
+}
+
+.home .hero h1 .h-out .ch {
+  color: var(--accent);
+}
+
+[data-theme="light"] .home .hero h1 .h-out .ch {
+  color: var(--text);
+}
+
+@keyframes ch-up {
+  from {
+    translate: 0 102%;
+    rotate: 8deg;
+  }
+}
+
+/* --- Proof: one quiet line ---------------------------------------------- */
+
+.home .hero-proof {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 0;
+  margin-top: 28px;
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+.home .hero-proof span + span::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 12px;
+  border-radius: 50%;
+  background: var(--text-3);
+  vertical-align: middle;
+}
+
+/* --- Wallet logos ------------------------------------------------------- */
+
+.home .wallet-tile {
+  overflow: hidden;
+  background: none;
+  box-shadow: none;
+}
+
+.home .wallet-tile img {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.home .wallet-tile[data-own] {
+  background: #ffc700;
+  color: #0a0a0a;
+}
+
+/* --- Vodacom mark -------------------------------------------------------- */
+
+.partner-voda {
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.inline-mark .partner-voda {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.route-glyph .partner-voda {
+  width: 32px;
+  height: 32px;
+}
+
+.home .island-lead .partner-voda {
+  width: 15px;
+  height: 15px;
+}
+
+/* --- Everyday amounts: the scale ---------------------------------------- */
+
+.home .bento-amounts .bento-visual {
+  height: auto;
+  min-height: 0;
+  padding: 28px 28px 14px;
+  place-items: stretch;
+}
+
+.ruler {
+  display: grid;
+  align-content: start;
+  gap: 30px;
+  width: 100%;
+}
+
+.ruler-readout {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ruler-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: clamp(2.4rem, 4.6vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.ruler-value > span {
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+.ruler-meta {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  text-align: right;
+}
+
+.ruler-use {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 26px;
+  white-space: nowrap;
+  animation: use-in 420ms var(--spring) both;
+}
+
+@keyframes use-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.92;
+  }
+}
+
+.ruler-sats {
+  font: 500 0.78rem/1 var(--font-mono), ui-monospace, monospace;
+  color: var(--text-2);
+}
+
+.ruler-scale {
+  position: relative;
+  height: 64px;
+  margin-inline: 8px;
+}
+
+/* The track: a flat bar, filled in yellow up to the amount. */
+.ruler-scale::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.ruler-fill {
+  position: absolute;
+  left: 0;
+  top: 22px;
+  height: 6px;
+  width: calc(var(--at) * 100%);
+  border-radius: 3px;
+  background: #ffc700;
+  transition: width 900ms var(--spring);
+}
+
+.ruler-ticks i {
+  position: absolute;
+  top: 6px;
+  width: 1px;
+  height: 10px;
+  background: var(--line-3);
+  translate: -0.5px 0;
+}
+
+.ruler-ticks i:nth-child(5n + 1) {
+  height: 14px;
+  top: 2px;
+  background: var(--text-3);
+}
+
+.ruler-cursor {
+  position: absolute;
+  top: 12px;
+  left: calc(var(--at) * 100%);
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 6px #ffc700,
+    0 6px 14px rgba(0, 0, 0, 0.45);
+  transition: left 900ms var(--spring);
+}
+
+[data-theme="light"] .ruler-cursor {
+  box-shadow:
+    0 0 0 6px #ffc700,
+    0 6px 14px rgba(10, 10, 11, 0.2);
+}
+
+.ruler-marks > * {
+  position: absolute;
+  top: 44px;
+  translate: -50% 0;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font: 500 0.72rem/22px var(--font-mono), ui-monospace, monospace;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.ruler-marks button {
+  cursor: pointer;
+  color: var(--text-2);
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+.ruler-marks button[aria-pressed="true"] {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ruler-marks button:hover {
+    color: var(--text);
+  }
+}
+
+.ruler-marks > :first-child {
+  translate: -8px 0;
+}
+
+.ruler-marks > :last-child {
+  translate: calc(-100% + 8px) 0;
+}
+
+@media (max-width: 640px) {
+  .ruler-marks > span {
+    display: none;
+  }
+
+  .ruler-readout {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ruler-meta {
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .hero h1 .ch,
+  .ruler-use {
+    animation: none;
+  }
+
+  .ruler-fill,
+  .ruler-cursor {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   70. Hero: the claim, then the stage
+   Copy is centred over a wide stage in flat signal yellow, the colour of
+   money in this system. The phone stands in the middle; the wallet that
+   paid is to its left and the phone that got paid to its right.
+   ========================================================================== */
+
+.home .hero-split {
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - var(--nav-h));
+  padding-block: clamp(24px, 4vh, 48px);
+}
+
+.home .hero-split .hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 540px);
+  align-items: center;
+  justify-content: normal;
+  gap: clamp(32px, 5vw, 80px);
+  max-width: var(--max);
+  padding-inline: var(--gutter);
+}
+
+.home .hero-split h1 {
+  font-size: clamp(2.9rem, 6.2vw, 5.5rem);
+}
+
+.home .hero-split .hero-proof {
+  justify-content: flex-start;
+}
+
+.home .hero-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  padding: 44px 24px;
+  border-radius: 32px;
+  background: #ffc700;
+  overflow: visible;
+  --device-h: clamp(440px, calc(100svh - var(--nav-h) - 160px), 540px);
+  animation: stage-in 1000ms var(--ease-film) 120ms both;
+}
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+
+.home .hero-stage .device {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1.5px rgba(0, 0, 0, 0.55),
+    0 2px 3px rgba(60, 40, 0, 0.35),
+    0 50px 70px -36px rgba(60, 40, 0, 0.6);
+}
+
+[data-theme="light"] .home .hero-stage .device {
+  background: #1e1e21;
+}
+
+[data-theme="light"] .home .hero-stage .device-btn {
+  background: #3a3a3f;
+}
+
+/* --- The two cards beside the phone -------------------------------------- */
+
+.home .hero-stage .device-stage .float-chip-in,
+.home .hero-stage .device-stage .float-sms {
+  position: absolute;
+  inset: auto;
+  z-index: 3;
+  display: block;
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform: none;
+  animation: none;
+  opacity: 0;
+  translate: 0 -16px;
+  scale: 0.94;
+  transition:
+    opacity 220ms ease,
+    translate 260ms ease-in,
+    scale 260ms ease-in;
+}
+
+.home .hero-stage .device-stage .float-chip-in[data-on],
+.home .hero-stage .device-stage .float-sms[data-on] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition:
+    opacity 260ms ease,
+    translate 760ms var(--spring),
+    scale 760ms var(--spring);
+}
+
+.home .hero-stage .device-stage .float-chip-in {
+  top: 60%;
+  right: calc(100% - 44px);
+}
+
+.home .hero-stage .device-stage .float-sms {
+  top: 13%;
+  left: calc(100% - 64px);
+}
+
+.home .pay-card,
+.home .notif {
+  border-radius: 16px;
+  background: #0e0e0f;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 1px 1px rgba(60, 40, 0, 0.25),
+    0 18px 30px -18px rgba(60, 40, 0, 0.6);
+  color: #ededed;
+}
+
+.home .pay-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 206px;
+  padding: 8px 12px 8px 8px;
+}
+
+.home .pay-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  background: #7b1af7;
+  color: #ffffff;
+}
+
+.home .pay-icon .glyph {
+  width: 15px;
+  height: 15px;
+}
+
+.home .pay-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.home .pay-text small {
+  font-size: 0.65rem;
+  letter-spacing: 0.01em;
+  color: #8e8e93;
+}
+
+.home .pay-text b {
+  font: 600 0.8125rem/1 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.home .pay-check {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #3ccb7f;
+  color: #0a0a0a;
+}
+
+.home .pay-check .glyph {
+  width: 10px;
+  height: 10px;
+}
+
+/* A lock-screen notification, laid out the way the phone lays one out. */
+.home .notif {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 244px;
+  padding: 9px 12px 10px 9px;
+  border-radius: 18px;
+}
+
+.home .notif-app {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 7px;
+  background: #ffffff;
+}
+
+.home .notif-app .partner-voda {
+  width: 19px;
+  height: 19px;
+}
+
+.home .notif-body {
+  min-width: 0;
+}
+
+.home .notif-body header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home .notif-body header b {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.home .notif-body time {
+  font-size: 0.65rem;
+  color: #8e8e93;
+}
+
+.home .notif-body p {
+  margin-top: 2px;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: #c7c7cc;
+}
+
+/* --- Narrower screens ---------------------------------------------------- */
+
+@media (max-width: 1100px) {
+
+  .home .pay-card {
+    width: 196px;
+  }
+
+  .home .notif {
+    width: 228px;
+  }
+}
+
+@media (max-width: 900px) {
+  .home .hero-stage {
+    padding: 40px 12px;
+    border-radius: 24px;
+  }
+
+  .home .hero-stage .device-stage .float-chip-in {
+    display: none;
+  }
+
+  /* On a narrow screen the notification drops onto the phone itself. */
+  .home .hero-stage .device-stage .float-sms {
+    top: 58px;
+    left: 50%;
+    margin-left: -132px;
+  }
+
+  .home .notif {
+    width: min(264px, 84vw);
+  }
+}
+
+@media (max-width: 980px) {
+  .home .hero-split {
+    min-height: 0;
+    padding-block: 40px 24px;
+  }
+
+  .home .hero-split .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home .hero-stage {
+    --device-h: 520px;
+  }
+}
+
+@media (max-width: 640px) {
+  .home .hero-split .hero-proof {
+    gap: 4px 14px;
+    font-size: 0.75rem;
+  }
+
+  .home .hero-proof span + span::before {
+    display: none;
+  }
+
+  .home .hero-stage {
+    --device-h: 500px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .hero-stage {
+    animation: none;
+  }
+
+  .home .hero-stage .device-stage .float-chip-in,
+  .home .hero-stage .device-stage .float-sms {
+    transition: none;
+  }
+}
+
+.home .phone-seal[data-done] .partner-voda {
+  opacity: 0;
+}
+
+.home .phone-seal .partner-voda {
+  transition: opacity 200ms ease;
+}
+
+/* ==========================================================================
+   71. Inner pages: About, How it works, Help
+   Same language as the home page: a heading beside a stage, flat colour,
+   hairline surfaces. Each page has its own stage colour; yellow stays the
+   home page's.
+   ========================================================================== */
+
+.inner-about {
+  --stage: #6b3cf0;
+  --stage-ink: #ffffff;
+}
+
+.inner-learn {
+  --stage: #1f9d55;
+  --stage-ink: #ffffff;
+}
+
+.inner-help {
+  --stage: #2563eb;
+  --stage-ink: #ffffff;
+}
+
+/* --- The head ------------------------------------------------------------ */
+
+.inner .page-head-split {
+  padding-block: clamp(32px, 6vh, 72px) clamp(24px, 4vw, 48px);
+  text-align: left;
+  overflow: visible;
+}
+
+.inner .page-head-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.inner .page-head-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.inner .page-kicker {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 0.6875rem/1 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.inner .page-head-split h1 {
+  max-width: 14ch;
+  margin-top: 18px;
+  font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.inner .page-head-split h1 .word {
+  overflow: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  vertical-align: top;
+}
+
+.inner .page-head-split h1 .ch {
+  display: inline-block;
+  animation: ch-up 900ms var(--ease-film) both;
+  animation-delay: calc(60ms + var(--i) * 18ms);
+}
+
+.inner .page-head-split .lead {
+  max-width: 46ch;
+  margin-top: 22px;
+  font-size: clamp(1rem, 1.2vw, 1.0938rem);
+  line-height: 1.62;
+}
+
+.inner .page-head-split .page-head-extra,
+.inner .page-head-split .help-search {
+  width: 100%;
+  max-width: 520px;
+  margin-top: 28px;
+}
+
+.inner .page-stage {
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+  padding: 40px 28px;
+  border-radius: 28px;
+  background: var(--stage);
+  color: var(--stage-ink);
+  animation: stage-in 1000ms var(--ease-film) 120ms both;
+}
+
+/* Cards set on a stage: near-black, small, exact. */
+.inner .page-stage .cycle-card,
+.inner .page-stage .ticket-card,
+.inner .bridge-hub,
+.inner .bridge-token {
+  background: #0e0e0f;
+  color: #ededed;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 1px 1px rgba(0, 0, 0, 0.2),
+    0 24px 40px -22px rgba(0, 0, 0, 0.55);
+}
+
+/* --- About: the bridge --------------------------------------------------- */
+
+.bridge {
+  display: grid;
+  gap: 34px;
+  width: 100%;
+}
+
+.bridge-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.bridge-end {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.bridge-end small {
+  font: 600 0.6875rem/1 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.bridge-tile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 18px 30px -18px rgba(0, 0, 0, 0.6);
+}
+
+.bridge-tile-ln {
+  background: #0e0e0f;
+  color: #ffc700;
+}
+
+.bridge-tile-ln .glyph {
+  width: 28px;
+  height: 28px;
+}
+
+.bridge-tile-voda {
+  background: #ffffff;
+}
+
+.bridge-tile-voda .partner-voda {
+  width: 38px;
+  height: 38px;
+}
+
+.bridge-span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 64px;
+}
+
+.bridge-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0;
+  border-top: 2px dotted rgba(255, 255, 255, 0.55);
+}
+
+.bridge-hub {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 6px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bridge-hub-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #ffc700;
+  color: #0a0a0a;
+}
+
+.bridge-hub-mark .glyph {
+  width: 13px;
+  height: 13px;
+}
+
+.bridge-token {
+  position: absolute;
+  top: -30px;
+  left: 0;
+  display: grid;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font: 600 0.6875rem/24px var(--font-mono), ui-monospace, monospace;
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: bridge-ride 4.2s var(--ease-in-out) infinite;
+}
+
+.bridge-token b {
+  grid-area: 1 / 1;
+  font-weight: 600;
+}
+
+.bridge-token b:first-child {
+  animation: token-sats 4.2s linear infinite;
+}
+
+.bridge-token b:last-child {
+  color: #ffc700;
+  animation: token-tzs 4.2s linear infinite;
+}
+
+@keyframes bridge-ride {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  8%,
+  30% {
+    left: 6%;
+    opacity: 1;
+  }
+  46%,
+  56% {
+    left: 50%;
+  }
+  80%,
+  88% {
+    left: 94%;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+.bridge-place {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font: 500 0.6875rem/1 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* --- How it works: one payment's statuses ------------------------------- */
+
+.cycle {
+  width: 100%;
+  max-width: 340px;
+}
+
+.cycle-card {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.cycle-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cycle-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  background: #3a1d1d;
+  color: #ff9c9c;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.cycle-who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cycle-who b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cycle-who small,
+.cycle-time {
+  font: 500 0.6875rem/1 var(--font-mono), ui-monospace, monospace;
+  color: #8e8e93;
+}
+
+.cycle-amount {
+  margin-left: auto;
+  font: 600 0.875rem/1 var(--font-mono), ui-monospace, monospace;
+  color: #ffffff;
+}
+
+.cycle-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cycle-bar i {
+  height: 4px;
+  border-radius: 2px;
+  background: #262628;
+  transition: background-color 360ms ease;
+}
+
+.cycle-bar i[data-on] {
+  background: #ffc700;
+}
+
+.cycle-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cycle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  animation: use-in 420ms var(--spring) both;
+}
+
+.cycle-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cycle-pill .glyph {
+  width: 12px;
+  height: 12px;
+}
+
+.cycle-pill[data-step="0"] {
+  background: #222224;
+  color: #d0d0d0;
+}
+
+.cycle-pill[data-step="1"] {
+  background: #2a2205;
+  color: #ffc700;
+}
+
+.cycle-pill[data-step="2"] {
+  background: #0f2a1c;
+  color: #3ccb7f;
+}
+
+.cycle-note {
+  font-size: 0.78rem;
+  color: #a8a8ad;
+  animation: use-in 420ms var(--ease-out) both;
+}
+
+/* --- Help: what support needs ------------------------------------------- */
+
+.ticket {
+  width: 100%;
+  max-width: 340px;
+}
+
+.ticket-card {
+  padding: 16px 16px 8px;
+  border-radius: 20px;
+}
+
+.ticket-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #222224;
+}
+
+.ticket-title b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ticket-title small {
+  font: 500 0.6875rem/1 var(--font-mono), ui-monospace, monospace;
+  color: #8e8e93;
+}
+
+.ticket-card li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 11px;
+}
+
+.ticket-card li + li {
+  border-top: 1px solid #1b1b1d;
+}
+
+.ticket-check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px #3a3a3d;
+  color: transparent;
+  transition:
+    background-color 240ms ease,
+    box-shadow 240ms ease,
+    color 240ms ease;
+}
+
+.ticket-check .glyph {
+  width: 11px;
+  height: 11px;
+  scale: 0.4;
+  transition: scale 420ms var(--spring);
+}
+
+.ticket-card li[data-done] .ticket-check {
+  background: #3ccb7f;
+  box-shadow: none;
+  color: #0a0a0a;
+}
+
+.ticket-card li[data-done] .ticket-check .glyph {
+  scale: 1;
+}
+
+.ticket-label {
+  font-size: 0.78rem;
+  color: #a8a8ad;
+}
+
+.ticket-value {
+  margin-left: auto;
+  font: 500 0.75rem/1 var(--font-mono), ui-monospace, monospace;
+  color: #6a6a70;
+  transition: color 240ms ease;
+}
+
+.ticket-card li[data-done] .ticket-value {
+  color: #ffffff;
+}
+
+/* --- Surfaces on inner pages --------------------------------------------- */
+
+.inner .page-head-field {
+  display: none;
+}
+
+.inner .step-card,
+.inner .status-card,
+.inner .feature-card,
+.inner .about-statements article,
+.inner .about-story article,
+.inner .about-values li,
+.inner .status-track li,
+.inner .help-limits > div,
+.inner .help-reach,
+.inner .channel-card,
+.inner .faq-item {
+  border: 1px solid var(--hairline);
+  background: var(--panel);
+  box-shadow: var(--lit);
+}
+
+.inner .step-card,
+.inner .status-card,
+.inner .feature-card,
+.inner .about-story article,
+.inner .about-values li,
+.inner .status-track li,
+.inner .help-limits > div,
+.inner .channel-card {
+  border-radius: 20px;
+}
+
+.inner .about-statements article {
+  border-radius: 24px;
+}
+
+/* The mission is the one statement in colour. */
+.inner .about-statements article + article {
+  border-color: transparent;
+  background: var(--stage);
+  color: var(--stage-ink);
+  box-shadow: none;
+}
+
+.inner .about-statements article + article p,
+.inner .about-statements article + article span {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.inner .about-statements h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.inner .section-head h2,
+.inner .faq-intro h2,
+.inner .help-reach-text h2 {
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+}
+
+.inner .kicker {
+  font: 600 0.6875rem/1 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.inner .cta-band .kicker {
+  color: rgba(10, 10, 10, 0.6);
+}
+
+/* Steps really are a sequence, so their numbers stay, set as counters. */
+.inner .step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #ffc700;
+  color: #0a0a0a;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Icon tiles take a colour each, flat, in turn. */
+.inner .feature-icon,
+.inner .about-story-icon,
+.inner .channel-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 11px;
+}
+
+.inner :is(li, article, a):nth-child(4n + 1) > :is(.feature-icon, .about-story-icon, .channel-icon) {
+  background: #0f2a1c;
+  color: #3ccb7f;
+}
+
+.inner :is(li, article, a):nth-child(4n + 2) > :is(.feature-icon, .about-story-icon, .channel-icon) {
+  background: #221438;
+  color: #b58cff;
+}
+
+.inner :is(li, article, a):nth-child(4n + 3) > :is(.feature-icon, .about-story-icon, .channel-icon) {
+  background: #0f1d3a;
+  color: #6ea0ff;
+}
+
+.inner :is(li, article, a):nth-child(4n + 4) > :is(.feature-icon, .about-story-icon, .channel-icon) {
+  background: #2a2205;
+  color: #ffc700;
+}
+
+[data-theme="light"] .inner :is(li, article, a):nth-child(4n + 1) > :is(.feature-icon, .about-story-icon, .channel-icon) {
+  background: #e3f5ea;
+  color: #0d8a52;
+}
+
+[data-theme="light"] .inner :is(li, article, a):nth-child(4n + 2) > :is(.feature-icon, .about-story-icon, .channel-icon) {
+  background: #efe7ff;
+  color: #6a2fd6;
+}
+
+[data-theme="light"] .inner :is(li, article, a):nth-child(4n + 3) > :is(.feature-icon, .about-story-icon, .channel-icon) {
+  background: #e6efff;
+  color: #2456c9;
+}
+
+[data-theme="light"] .inner :is(li, article, a):nth-child(4n + 4) > :is(.feature-icon, .about-story-icon, .channel-icon) {
+  background: #fff3c4;
+  color: #7a5c00;
+}
+
+/* --- FAQ: opens with a real height animation ----------------------------- */
+
+.inner .faq-list {
+  gap: 8px;
+  interpolate-size: allow-keywords;
+}
+
+.inner .faq-item {
+  border-radius: 16px;
+}
+
+.inner .faq-item[open] {
+  border-color: var(--hairline-2);
+  background: var(--panel);
+}
+
+.inner .faq-item summary {
+  font-weight: 500;
+}
+
+.inner .faq-item::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 420ms var(--ease-film),
+    content-visibility 420ms allow-discrete;
+}
+
+.inner .faq-item[open]::details-content {
+  block-size: auto;
+}
+
+.inner .faq-icon {
+  transition: rotate 360ms var(--spring);
+}
+
+.inner .faq-item[open] .faq-icon {
+  rotate: 45deg;
+}
+
+.inner .help-search-box {
+  height: 52px;
+  border-color: var(--hairline-2);
+  border-radius: 14px;
+  box-shadow: var(--lit);
+}
+
+.inner .help-topics button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* --- Small screens and motion -------------------------------------------- */
+
+@media (max-width: 980px) {
+  .inner .page-head-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inner .page-stage {
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 520px) {
+  .bridge-tile {
+    width: 52px;
+    height: 52px;
+  }
+
+  .bridge-hub {
+    padding-right: 10px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner .page-head-split h1 .ch,
+  .inner .page-stage,
+  .bridge-token,
+  .bridge-token b,
+  .cycle-pill,
+  .cycle-note {
+    animation: none;
+  }
+
+  .bridge-token {
+    left: 50%;
+  }
+
+  .bridge-token b:first-child {
+    opacity: 0;
+  }
+
+  .inner .faq-item::details-content {
+    transition: none;
+  }
+}
+
+/* Split headings: words stay inline whatever older heading rules say. */
+.home .hero h1 .word,
+.inner .page-head-split h1 .word {
+  display: inline-block;
+  color: inherit;
+}
+
+.home .hero h1 .h-out {
+  color: var(--accent);
+}
+
+[data-theme="light"] .home .hero h1 .h-out {
+  color: var(--text);
+}
+
+.inner .help-topics {
+  justify-content: flex-start;
 }

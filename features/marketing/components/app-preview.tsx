@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PartnerMark } from "@/components/ui/partner-mark";
-import { Icon } from "@/components/ui/icon";
+import { Glyph } from "@/components/ui/glyph";
 
 const RATE_MSAT_PER_TZS = 626;
 const FEE_RATE = 0.022;
@@ -53,7 +53,14 @@ function buildFrames(): Frame[] {
   frames.push({ scene: "compose", field: "to", phone: PHONE, amount: "", ms: 700 });
   frames.push({ scene: "compose", field: "amount", phone: PHONE, amount: "", ms: 380 });
   for (let i = 1; i <= AMOUNT.length; i += 1) {
-    frames.push({ scene: "compose", field: "amount", phone: PHONE, amount: AMOUNT.slice(0, i), key: AMOUNT[i - 1], ms: 230 });
+    frames.push({
+      scene: "compose",
+      field: "amount",
+      phone: PHONE,
+      amount: AMOUNT.slice(0, i),
+      key: AMOUNT[i - 1],
+      ms: 230,
+    });
   }
   frames.push({ scene: "compose", field: "amount", phone: PHONE, amount: AMOUNT, ms: 1000 });
   frames.push({ scene: "compose", field: "amount", phone: PHONE, amount: AMOUNT, press: true, ms: 220 });
@@ -73,9 +80,7 @@ const STILL_INDEX = -1;
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "del"];
 
 /** A fixed module field. It reads as the invoice QR without pretending to be one. */
-const MODULES = [
-  0o7417, 0o4251, 0o5635, 0o4123, 0o7572, 0o0264, 0o6731, 0o2146, 0o5423, 0o1675, 0o7234, 0o3561,
-];
+const MODULES = [0o7417, 0o4251, 0o5635, 0o4123, 0o7572, 0o0264, 0o6731, 0o2146, 0o5423, 0o1675, 0o7234, 0o3561];
 
 function InvoiceCode({ paid }: { paid: boolean }) {
   return (
@@ -91,17 +96,39 @@ function InvoiceCode({ paid }: { paid: boolean }) {
         <PartnerMark name="lightning" />
       </span>
       <span className="phone-qr-paid">
-        <Icon name="check" />
+        <Glyph name="check" />
       </span>
     </div>
   );
 }
 
-function StatusBar() {
+type Activity = "paid" | "sending" | "done" | undefined;
+
+/**
+ * The status bar, with the island doing what the real one does: it opens
+ * into a live activity while money is moving, and closes when it lands.
+ */
+function StatusBar({ activity, sats, tzs }: { activity: Activity; sats: string; tzs: string }) {
   return (
     <div className="device-status">
-      <span className="mono">9:41</span>
-      <span className="device-island" aria-hidden="true" />
+      <span className="device-time">9:41</span>
+      <span className="device-island" data-activity={activity} aria-hidden="true">
+        <span className="island-lead">
+          {activity === "paid" ? <Glyph name="bolt" /> : <PartnerMark name="mpesa" />}
+        </span>
+        <span className="island-trail">
+          {activity === "paid" ? (
+            <b>−{sats}</b>
+          ) : activity === "sending" ? (
+            <i className="island-spin" />
+          ) : (
+            <>
+              <b>{tzs}</b>
+              <Glyph name="check" />
+            </>
+          )}
+        </span>
+      </span>
       <span className="device-status-icons" aria-hidden="true">
         <svg viewBox="0 0 18 11" fill="currentColor">
           <rect x="0" y="7.5" width="3" height="3.5" rx="1" />
@@ -135,6 +162,7 @@ export function AppPreview() {
   const [index, setIndex] = useState(STILL_INDEX);
   const [held, setHeld] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -164,19 +192,48 @@ export function AppPreview() {
   const phoneValid = frame.phone.length === PHONE.length;
   const amountValid = amount >= 2500;
 
+  const activity: Activity = still
+    ? undefined
+    : frame.scene === "invoice" && frame.paid
+      ? "paid"
+      : frame.scene === "settle"
+        ? "sending"
+        : frame.scene === "done"
+          ? "done"
+          : undefined;
+
   return (
-    <div className="device-stage">
+    <div
+      className="device-stage"
+      ref={stage}
+      onPointerMove={(event) => {
+        if (event.pointerType !== "mouse" || !stage.current) return;
+        const box = stage.current.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width - 0.5;
+        const y = (event.clientY - box.top) / box.height - 0.5;
+        stage.current.style.setProperty("--ry", `${(x * 11).toFixed(2)}deg`);
+        stage.current.style.setProperty("--rx", `${(-y * 8).toFixed(2)}deg`);
+      }}
+      onPointerLeave={() => {
+        stage.current?.style.setProperty("--ry", "0deg");
+        stage.current?.style.setProperty("--rx", "0deg");
+      }}
+    >
       <div
         className="device"
         data-scene={frame.scene}
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
       >
+        <span className="device-btn device-btn-action" aria-hidden="true" />
+        <span className="device-btn device-btn-up" aria-hidden="true" />
+        <span className="device-btn device-btn-down" aria-hidden="true" />
+        <span className="device-btn device-btn-side" aria-hidden="true" />
         <div className="device-screen">
-          <StatusBar />
+          <StatusBar activity={activity} sats={n(total)} tzs={n(Number(AMOUNT))} />
 
           <div className="device-nav">
-            <Icon name="chev" className="device-back" />
+            <Glyph name="chev" className="device-back" />
             <strong>
               {frame.scene === "compose"
                 ? "Send"
@@ -203,7 +260,7 @@ export function AppPreview() {
                     {frame.field === "to" ? <i className="phone-caret" /> : null}
                   </span>
                   <span className="phone-to-check" data-on={phoneValid || undefined}>
-                    <Icon name="check" />
+                    <Glyph name="check" />
                   </span>
                 </div>
 
@@ -235,7 +292,7 @@ export function AppPreview() {
                 <div className="phone-keypad" aria-hidden="true">
                   {KEYS.map((k) => (
                     <span key={k} className="phone-key" data-down={frame.key === k || undefined}>
-                      {k === "del" ? <Icon name="chev" /> : k}
+                      {k === "del" ? <Glyph name="chev" /> : k}
                     </span>
                   ))}
                 </div>
@@ -305,7 +362,7 @@ export function AppPreview() {
                 <p className="phone-wait" data-paid={frame.paid || undefined}>
                   {frame.paid ? (
                     <>
-                      <Icon name="check" />
+                      <Glyph name="check" />
                       Paid from your wallet
                     </>
                   ) : (
@@ -324,11 +381,13 @@ export function AppPreview() {
                 <div className="phone-sum">
                   <span className="phone-seal" data-done={frame.scene === "done" || undefined} aria-hidden="true">
                     <PartnerMark name="mpesa" />
-                    <Icon name="check" />
+                    <Glyph name="check" />
                   </span>
                   <p>
                     <strong>{n(Number(AMOUNT))} TZS</strong>
-                    <small>{frame.scene === "done" ? `Delivered to ${NAME.split(" ")[0]}` : "On its way to M-Pesa"}</small>
+                    <small>
+                      {frame.scene === "done" ? `Delivered to ${NAME.split(" ")[0]}` : "On its way to M-Pesa"}
+                    </small>
                   </p>
                 </div>
 
@@ -342,7 +401,7 @@ export function AppPreview() {
                     return (
                       <li key={s.label} data-state={state}>
                         <i aria-hidden="true">
-                          <Icon name="check" />
+                          <Glyph name="check" />
                         </i>
                         <span>{s.label}</span>
                         <small className="mono">{state === "done" ? s.time : state === "now" ? "now" : ""}</small>
@@ -363,7 +422,7 @@ export function AppPreview() {
                 </dl>
 
                 <span className="device-cta device-cta-quiet" data-ready={frame.scene === "done" || undefined}>
-                  <Icon name="download" />
+                  <Glyph name="download" />
                   Receipt
                 </span>
               </div>
@@ -376,21 +435,34 @@ export function AppPreview() {
 
       {/* The wallet that paid, and the phone that got paid. */}
       <div className="float-chip float-chip-in" data-on={(frame.paid && !still) || undefined} aria-hidden="true">
-        <PartnerMark name="lightning" />
-        <span>
-          <small>Your wallet</small>
-          <b>-{n(total)} sats</b>
-        </span>
+        <div className="pay-card">
+          <span className="pay-icon">
+            <Glyph name="bolt" />
+          </span>
+          <span className="pay-text">
+            <small>Lightning payment sent</small>
+            <b>−{n(total)} sats</b>
+          </span>
+          <span className="pay-check">
+            <Glyph name="check" />
+          </span>
+        </div>
       </div>
       <div className="float-sms" data-on={(frame.scene === "done" && !still) || undefined} aria-hidden="true">
-        <header>
-          <PartnerMark name="mpesa" />
-          <small>Asha&apos;s phone</small>
-          <small className="float-sms-time">now</small>
-        </header>
-        <p>
-          Umepokea TSh {n(Number(AMOUNT))}.00 kutoka SP NODEX. Salio lako jipya ni TSh {n(Number(AMOUNT) + 2400)}.00
-        </p>
+        <div className="notif">
+          <span className="notif-app">
+            <PartnerMark name="mpesa" />
+          </span>
+          <div className="notif-body">
+            <header>
+              <b>M-PESA</b>
+              <time>now</time>
+            </header>
+            <p>
+              Umepokea TSh {n(Number(AMOUNT))}.00 kutoka SP NODEX. Salio lako jipya ni TSh {n(Number(AMOUNT) + 2400)}.00
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

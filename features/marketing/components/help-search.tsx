@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
+import { SplitText } from "@/components/ui/split-text";
+import { SupportTicket } from "@/features/marketing/components/visuals/support-ticket";
 import type { FaqEntry } from "./faq-list";
 
 const TOPICS = ["Waiting", "Not arrived", "Expired", "Wrong number", "Lost wallet ID"];
@@ -42,53 +44,61 @@ export function HelpCenter({ items, lead }: { items: FaqEntry[]; lead: string })
 
   return (
     <>
-      <header className="page-head help-head">
-        <div className="page-head-field" aria-hidden="true" />
-        <div className="wrap">
-          <p className="page-kicker">Help center</p>
-          <h1>How can we help?</h1>
-          <p className="lead">{lead}</p>
+      <header className="page-head page-head-split help-head">
+        <div className="wrap page-head-grid">
+          <div className="page-head-copy">
+            <p className="page-kicker">Help center</p>
+            <h1 aria-label="How can we help?">
+              <span aria-hidden="true">
+                <SplitText text="How can we help?" />
+              </span>
+            </h1>
+            <p className="lead">{lead}</p>
 
-          <div className="help-search">
-            <label className="help-search-box">
-              <Icon name="search" />
-              <span className="sr-only">Search help</span>
-              <input
-                ref={input}
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Describe the problem"
-                autoComplete="off"
-                enterKeyHint="search"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => {
-                    setQuery("");
-                    input.current?.focus();
-                  }}
-                >
-                  <Icon name="x" />
-                </button>
-              ) : (
-                <kbd aria-hidden="true">/</kbd>
-              )}
-            </label>
-            <div className="help-topics" role="group" aria-label="Common topics">
-              {TOPICS.map((topic) => (
-                <button
-                  key={topic}
-                  type="button"
-                  aria-pressed={q === TOPIC_QUERY[topic]}
-                  onClick={() => setQuery(q === TOPIC_QUERY[topic] ? "" : TOPIC_QUERY[topic])}
-                >
-                  {topic}
-                </button>
-              ))}
+            <div className="help-search">
+              <label className="help-search-box">
+                <Icon name="search" />
+                <span className="sr-only">Search help</span>
+                <input
+                  ref={input}
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Describe the problem"
+                  autoComplete="off"
+                  enterKeyHint="search"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => {
+                      setQuery("");
+                      input.current?.focus();
+                    }}
+                  >
+                    <Icon name="x" />
+                  </button>
+                ) : (
+                  <kbd aria-hidden="true">/</kbd>
+                )}
+              </label>
+              <div className="help-topics" role="group" aria-label="Common topics">
+                {TOPICS.map((topic) => (
+                  <button
+                    key={topic}
+                    type="button"
+                    aria-pressed={q === TOPIC_QUERY[topic]}
+                    onClick={() => setQuery(q === TOPIC_QUERY[topic] ? "" : TOPIC_QUERY[topic])}
+                  >
+                    {topic}
+                  </button>
+                ))}
+              </div>
             </div>
+          </div>
+          <div className="page-stage">
+            <SupportTicket />
           </div>
         </div>
       </header>
