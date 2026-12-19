@@ -8,7 +8,20 @@ export function formatSats(amount: number): string {
 
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return "Pending";
-  return new Date(value).toLocaleString();
+  return new Date(value).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** 255745123219 becomes 0745 123 219, the way the number is read out loud here. */
+export function formatPhone(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  const local = digits.startsWith("255") ? `0${digits.slice(3)}` : digits;
+  if (local.length !== 10) return value;
+  return `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7)}`;
 }
 
 export function formatCountdown(ms: number): string {

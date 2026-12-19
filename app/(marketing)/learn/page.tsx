@@ -164,7 +164,7 @@ export default function LearnPage() {
 
       <section className="section-tight" id="how-it-works">
         <div className="wrap">
-          <ol className="step-grid step-grid-4">
+          <ol className="step-grid step-grid-4 reveal">
             {steps.map((step) => (
               <li className="step-card" key={step.n}>
                 <span className="step-number mono">{step.n}</span>
@@ -182,7 +182,7 @@ export default function LearnPage() {
             <p className="kicker">Status meanings</p>
             <h2>What each status means</h2>
           </div>
-          <div className="status-grid">
+          <div className="status-grid reveal">
             {statuses.map((item) => (
               <div className="card status-card" key={item.status}>
                 <StatusPill status={item.status} />
@@ -195,9 +195,12 @@ export default function LearnPage() {
 
       <section className="section-tight">
         <div className="wrap learn-faq-grid">
-          <div>
+          <div className="faq-intro">
             <p className="kicker">Bitcoin in plain words</p>
             <h2 className="learn-h2">No jargon, just the basics.</h2>
+            <p className="lead">
+              Six short answers that cover everything you need before your first payment.
+            </p>
           </div>
           <FaqList items={bitcoin101} />
         </div>
@@ -216,7 +219,7 @@ export default function LearnPage() {
               .
             </p>
           </div>
-          <div className="safety-grid">
+          <div className="safety-grid reveal">
             {safety.map((item) => (
               <article className="feature-card" key={item.title}>
                 <span className="feature-icon">

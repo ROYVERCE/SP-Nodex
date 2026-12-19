@@ -66,7 +66,7 @@ export default function SecurityPage() {
               <p className="kicker">What we do</p>
               <h2>Built to hold as little as possible</h2>
             </div>
-            <div className="security-list">
+            <div className="security-list reveal">
               {protections.map((item) => (
                 <article className="card security-card" key={item.title}>
                   <span className="feature-icon">

@@ -9,12 +9,10 @@ export default function NotFound() {
         <Logo />
         <span>SP Nodex</span>
       </Link>
-      <p className="kicker" style={{ marginTop: 40 }}>
-        404 / Lost in the mempool
-      </p>
+      <p className="kicker">404 / Lost in the mempool</p>
       <h1>This page never settled.</h1>
       <p className="lead">The address you followed does not exist. Your wallet and payments are unaffected.</p>
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
+      <div className="not-found-actions">
         <Link href="/" className={buttonClass({ variant: "primary" })}>
           Back home
         </Link>

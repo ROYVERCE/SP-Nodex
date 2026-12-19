@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { Icon } from "@/components/ui/icon";
 
 interface ToastItem {
   id: number;
@@ -33,6 +34,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div className="toaster" aria-live="polite" aria-atomic="false">
         {items.map((item) => (
           <div key={item.id} className="toast" role="status">
+            <Icon name="check" />
             {item.message}
           </div>
         ))}

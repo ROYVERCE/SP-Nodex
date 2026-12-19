@@ -38,6 +38,8 @@ export function LoginForm() {
     router.refresh();
   }
 
+  const looksValid = /^BTC-\d{16}$/.test(walletId.trim().toUpperCase());
+
   return (
     <div className="auth-card card">
       <div className="auth-tabs" role="tablist" aria-label="Wallet access">
@@ -50,16 +52,22 @@ export function LoginForm() {
       </div>
 
       <div className="auth-head">
-        <span className="auth-step mono">Welcome back</span>
+        <span className="auth-step">Welcome back</span>
         <h1>Open your wallet</h1>
         <p className="muted">Enter the wallet ID you saved when you created your wallet.</p>
       </div>
 
       <form className="auth-form" onSubmit={onLogin} noValidate>
         <div className="field">
-          <label className="label" htmlFor="wallet-id">
-            Wallet ID
-          </label>
+          <div className="label-row">
+            <label className="label" htmlFor="wallet-id">
+              Wallet ID
+            </label>
+            <span className="label-check" data-ok={looksValid ? "true" : undefined}>
+              <Icon name="check" />
+              {looksValid ? "Looks right" : "BTC- and 16 digits"}
+            </span>
+          </div>
           <input
             id="wallet-id"
             className="input input-lg input-mono"

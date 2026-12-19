@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
-import { copyText } from "@/lib/clipboard";
 import { downloadWalletBackup, rememberWalletId } from "./wallet-id-storage";
 
 interface CreatedWallet {
@@ -54,11 +54,6 @@ export function CreateWalletForm() {
     setCreated(result.data);
   }
 
-  async function onCopy() {
-    if (!created) return;
-    toast((await copyText(created.walletId)) ? "Wallet ID copied" : "Copy not available");
-  }
-
   function onDownload() {
     if (created) downloadWalletBackup(created.walletId, created.displayName);
   }
@@ -73,7 +68,11 @@ export function CreateWalletForm() {
     return (
       <div className="auth-card card">
         <div className="auth-head">
-          <span className="auth-step mono">Step 2 of 2</span>
+          <span className="auth-step">
+            <i data-on="true" />
+            <i data-on="true" />
+            Step 2 of 2
+          </span>
           <h1>Save your wallet ID</h1>
           <p className="muted">
             This ID is your only login. We store only a hash of it, so it cannot be recovered if you lose it.
@@ -90,10 +89,13 @@ export function CreateWalletForm() {
         </div>
 
         <div className="auth-actions">
-          <button type="button" className={buttonClass({ variant: "secondary" })} onClick={onCopy}>
-            <Icon name="copy" />
-            Copy ID
-          </button>
+          <CopyButton
+            value={created.walletId}
+            label="Copy ID"
+            ariaLabel="Copy your wallet ID"
+            successMessage="Wallet ID copied"
+            className={buttonClass({ variant: "secondary" })}
+          />
           <button type="button" className={buttonClass({ variant: "secondary" })} onClick={onDownload}>
             <Icon name="download" />
             Download backup
@@ -125,28 +127,49 @@ export function CreateWalletForm() {
       </div>
 
       <div className="auth-head">
-        <span className="auth-step mono">Step 1 of 2</span>
+        <span className="auth-step">
+          <i data-on="true" />
+          <i />
+          Step 1 of 2
+        </span>
         <h1>Create your wallet</h1>
         <p className="muted">No email, no password. Choose a display name to get started.</p>
       </div>
 
+      <div className="identity-preview">
+        <span className="avatar avatar-lg" aria-hidden="true">
+          {displayName.trim().charAt(0).toUpperCase() || "?"}
+        </span>
+        <div className="identity-preview-text">
+          <strong data-empty={displayName.trim() ? undefined : "true"}>
+            {displayName.trim() || "Your display name"}
+          </strong>
+          <span>BTC-••••••••••••••••</span>
+        </div>
+        <span className="pill pill-muted">Preview</span>
+      </div>
+
       <form className="auth-form" onSubmit={onCreate} noValidate>
         <div className="field">
-          <label className="label" htmlFor="display-name">
-            Display name
-          </label>
+          <div className="label-row">
+            <label className="label" htmlFor="display-name">
+              Display name
+            </label>
+            <span className="label-count">{displayName.length}/30</span>
+          </div>
           <input
             ref={nameRef}
             id="display-name"
             className="input input-lg"
             value={displayName}
             maxLength={30}
-            placeholder="Your name"
+            placeholder="Asha Mwaipaya"
             autoComplete="off"
             autoFocus
             aria-invalid={Boolean(error) || undefined}
             onChange={(event) => setDisplayName(event.target.value)}
           />
+          <p className="field-hint">This is the name shown in your wallet. You can change it later.</p>
         </div>
 
         <label className="checkbox-row">

@@ -1,70 +1,226 @@
 import type { SVGProps } from "react";
 
-const paths: Record<string, { d?: string; fill?: boolean; circles?: [number, number, number][]; rects?: [number, number, number, number, number?][] }> = {
-  bolt: { d: "M13 2 4 14h7l-1 8 9-12h-7l1-8z", fill: true },
-  send: { d: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" },
-  phone: { d: "M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM11 18h2" },
-  shield: { d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4" },
-  key: { d: "M2 15.5a4.5 4.5 0 1 0 8.2-2.5L21 2m-4 4 3 3m-6 0 2 2" },
-  copy: { d: "M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" },
-  menu: { d: "M4 7h16M4 12h16M4 17h16" },
-  x: { d: "M18 6 6 18M6 6l12 12" },
-  plus: { d: "M12 5v14M5 12h14" },
-  arrow: { d: "M5 12h14M12 5l7 7-7 7" },
-  arrowUpRight: { d: "M7 17 17 7M8 7h9v9" },
-  chev: { d: "m9 6 6 6-6 6" },
-  clock: { d: "M12 6v6l4 2", circles: [[12, 12, 10]] },
-  home: { d: "M3 10.5 12 3l9 7.5V21H3z" },
-  list: { d: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" },
-  lock: { d: "M8 11V7a4 4 0 0 1 8 0v4", rects: [[5, 11, 14, 10, 2]] },
-  info: { d: "M12 16v-4M12 8h.01", circles: [[12, 12, 10]] },
-  mail: { d: "m22 7-10 6L2 7", rects: [[2, 4, 20, 16, 2]] },
-  layers: { d: "m12 2 10 5-10 5L2 7l10-5ZM2 17l10 5 10-5M2 12l10 5 10-5" },
-  file: { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6ZM14 2v6h6M8 13h8M8 17h8" },
-  users: { d: "M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6", circles: [[9, 8, 4]] },
-  qr: { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h.01M17 20v-3", rects: [[3, 3, 7, 7, 1], [14, 3, 7, 7, 1], [3, 14, 7, 7, 1]] },
-  alert: { d: "M12 3 2 20h20L12 3ZM12 10v4M12 17h.01" },
-  sun: { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4", circles: [[12, 12, 4]] },
-  moon: { d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" },
-  gear: { d: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" },
-  download: { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" },
-  help: { d: "M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01", circles: [[12, 12, 10]] },
-  call: { d: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" },
-  user: { d: "M4 21a8 8 0 0 1 16 0", circles: [[12, 8, 4]] },
-  check: { d: "m5 12 5 5L20 7" },
-  logout: { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" },
-  receipt: { d: "M5 3h14v18l-2-1.5L15 21l-3-1.5L9 21l-2-1.5L5 21V3ZM8 8h8M8 12h8M8 16h5" },
-  external: { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" },
-  search: { d: "m21 21-4.3-4.3", circles: [[11, 11, 7]] },
-  spark: { d: "m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" },
-  wallet: { d: "M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M16 13h4", rects: [] },
-};
+/**
+ * One icon set, drawn on a 24 grid with a 1.6 stroke, round caps and round
+ * joins. Shapes are chosen for what they actually mean here: a bolt is
+ * Lightning, a receipt is a payout, a key is the wallet ID.
+ */
+const icons = {
+  bolt: (
+    <path d="M13.2 2.8 5.6 13.4h4.9l-.7 7.8 7.6-10.6h-4.9l.7-7.8Z" fill="currentColor" stroke="none" />
+  ),
+  send: (
+    <>
+      <path d="M21.4 2.6 10.6 13.4" />
+      <path d="M21.4 2.6 14.7 21.4l-3.9-7.9-7.9-3.9 18.5-7Z" />
+    </>
+  ),
+  phone: (
+    <>
+      <rect x="6.2" y="2.2" width="11.6" height="19.6" rx="2.6" />
+      <path d="M10.6 5.4h2.8M10.8 18.6h2.4" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 21.6c4.3-1.9 7.2-5.3 7.2-9.3V5.7L12 2.9 4.8 5.7v6.6c0 4 2.9 7.4 7.2 9.3Z" />
+      <path d="m9.1 11.9 2 2 3.8-4" />
+    </>
+  ),
+  key: (
+    <>
+      <circle cx="7.4" cy="15.6" r="3.6" />
+      <path d="m10.1 13.1 8.3-8.3M15.9 7.3l2.2 2.2M18.4 4.8l2.2 2.2" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="11.2" height="11.2" rx="2.4" />
+      <path d="M5.6 15H5a1.9 1.9 0 0 1-1.9-1.9V5.6c0-1 .8-1.9 1.9-1.9h7.5c1 0 1.9.8 1.9 1.9v.6" />
+    </>
+  ),
+  menu: <path d="M3.8 7.2h16.4M3.8 12h16.4M3.8 16.8h16.4" />,
+  x: <path d="M18 6 6 18M6 6l12 12" />,
+  plus: <path d="M12 5.2v13.6M5.2 12h13.6" />,
+  arrow: <path d="M4.4 12h15.2M13 5.4 19.6 12 13 18.6" />,
+  arrowUpRight: <path d="M7.4 16.6 16.6 7.4M8.6 7.4h8v8" />,
+  chev: <path d="m9.4 5.6 6.4 6.4-6.4 6.4" />,
+  chevDown: <path d="m5.6 9.4 6.4 6.4 6.4-6.4" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M12 6.8V12l3.4 2" />
+    </>
+  ),
+  home: (
+    <>
+      <path d="M3.4 10.6 12 3.4l8.6 7.2v9a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6Z" />
+      <path d="M9.6 21.2v-6.4h4.8v6.4" />
+    </>
+  ),
+  list: (
+    <>
+      <path d="M9 6.4h11.4M9 12h11.4M9 17.6h11.4" />
+      <path d="M4.4 6.4h.01M4.4 12h.01M4.4 17.6h.01" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="4.6" y="10.4" width="14.8" height="10.6" rx="2.4" />
+      <path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M12 16.4v-4.8M12 7.9h.01" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="2.8" y="4.8" width="18.4" height="14.4" rx="2.4" />
+      <path d="m3.6 7.6 7.3 5.1c.7.5 1.6.5 2.2 0l7.3-5.1" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="m12 3 8.4 4.2L12 11.4 3.6 7.2 12 3Z" />
+      <path d="m3.6 12 8.4 4.2 8.4-4.2M3.6 16.8 12 21l8.4-4.2" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M13.6 2.8H6.8A2 2 0 0 0 4.8 4.8v14.4a2 2 0 0 0 2 2h10.4a2 2 0 0 0 2-2V8.4Z" />
+      <path d="M13.6 2.8v5.6h5.6M8.6 13.4h6.8M8.6 17h4.8" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9.4" cy="8.4" r="3.6" />
+      <path d="M3.2 20.4a6.2 6.2 0 0 1 12.4 0" />
+      <path d="M16.4 5.2a3.6 3.6 0 0 1 0 6.8M17.4 14.6a6.2 6.2 0 0 1 3.4 5.8" />
+    </>
+  ),
+  qr: (
+    <>
+      <rect x="3.2" y="3.2" width="6.8" height="6.8" rx="1.4" />
+      <rect x="14" y="3.2" width="6.8" height="6.8" rx="1.4" />
+      <rect x="3.2" y="14" width="6.8" height="6.8" rx="1.4" />
+      <path d="M14 14h3.2v3.2H14zM20.8 14v.01M14 20.8v.01M20.8 20.8v.01M17.6 20.8v-2" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M10.3 3.9 2.6 17.4a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9.6v4.2M12 17.2h.01" />
+    </>
+  ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M12 2.6v2.2M12 19.2v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.4 19.6 6 18M18 6l1.6-1.6" />
+    </>
+  ),
+  moon: <path d="M20.8 13.4A9 9 0 1 1 10.6 3.2a7 7 0 0 0 10.2 10.2Z" />,
+  gear: (
+    <>
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M19.1 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a1.9 1.9 0 1 1-3.8 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1h-.2a1.9 1.9 0 1 1 0-3.8h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5v-.2a1.9 1.9 0 1 1 3.8 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a1.9 1.9 0 1 1 0 3.8h-.1a1.6 1.6 0 0 0-1.5 1Z" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M20.8 15.4v3.4a2 2 0 0 1-2 2H5.2a2 2 0 0 1-2-2v-3.4" />
+      <path d="M7.6 10.6 12 15l4.4-4.4M12 15V3.2" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M9.4 9.4a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.7-2.6 2.7M12 17.2h.01" />
+    </>
+  ),
+  call: (
+    <path d="M21.4 16.9v2.8a1.9 1.9 0 0 1-2.1 1.9 18.9 18.9 0 0 1-8.2-2.9 18.6 18.6 0 0 1-5.7-5.7A18.9 18.9 0 0 1 2.5 4.7 1.9 1.9 0 0 1 4.4 2.6h2.8a1.9 1.9 0 0 1 1.9 1.6c.1 1 .4 1.8.7 2.7a1.9 1.9 0 0 1-.4 2L8.2 10.1a15.2 15.2 0 0 0 5.7 5.7l1.2-1.2a1.9 1.9 0 0 1 2-.4c.9.3 1.7.6 2.7.7a1.9 1.9 0 0 1 1.6 2Z" />
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8.2" r="3.9" />
+      <path d="M4.6 20.8a7.4 7.4 0 0 1 14.8 0" />
+    </>
+  ),
+  check: <path d="m5.2 12.4 4.6 4.6L18.8 7" />,
+  logout: (
+    <>
+      <path d="M9.4 21H5.6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.8" />
+      <path d="m15.8 16.8 4.8-4.8-4.8-4.8M20.6 12H9.4" />
+    </>
+  ),
+  receipt: (
+    <>
+      <path d="M5.4 2.8h13.2v18.4l-2.2-1.5-2.2 1.5-2.2-1.5-2.2 1.5-2.2-1.5-2.2 1.5Z" />
+      <path d="M8.8 8h6.4M8.8 11.8h6.4M8.8 15.6h4" />
+    </>
+  ),
+  external: (
+    <>
+      <path d="M17.8 13.4v5.4a2 2 0 0 1-2 2H5.2a2 2 0 0 1-2-2V8.2a2 2 0 0 1 2-2h5.4" />
+      <path d="M14.6 3.2h6.2v6.2M10.4 13.6 20.8 3.2" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.9" cy="10.9" r="7" />
+      <path d="m20.8 20.8-4.9-4.9" />
+    </>
+  ),
+  spark: <path d="m12 3 1.9 5.4L19.4 10l-5.5 1.6L12 17l-1.9-5.4L4.6 10l5.5-1.6L12 3Z" />,
+  wallet: (
+    <>
+      <path d="M3.4 7.4a2 2 0 0 1 2-2h11.2v2" />
+      <rect x="3.4" y="7.4" width="17.2" height="13.2" rx="2.4" />
+      <path d="M15.8 14h2" />
+    </>
+  ),
+  trend: (
+    <>
+      <path d="m3.6 16.4 5.2-5.2 3.4 3.4 7-7" />
+      <path d="M14.2 7.6h5v5" />
+    </>
+  ),
+  filter: <path d="M3.6 5.4h16.8l-6.6 7.8v6.2l-3.6-2.2v-4L3.6 5.4Z" />,
+  command: (
+    <path d="M7.6 3.6a2.4 2.4 0 1 1 0 4.8H4.8m2.8 0h8.8m0 0a2.4 2.4 0 1 1 2.4-2.4v2.4m-2.4 0v8.8m0 0a2.4 2.4 0 1 0 2.4 2.4v-2.4m-2.4 0H7.6m0 0a2.4 2.4 0 1 0-2.8 2.4h2.8m0 0V8.4" />
+  ),
+  more: <path d="M5.6 12h.01M12 12h.01M18.4 12h.01" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M2.8 12h18.4M12 2.8a14 14 0 0 1 0 18.4 14 14 0 0 1 0-18.4Z" />
+    </>
+  ),
+} as const;
 
-export type IconName = keyof typeof paths;
+export type IconName = keyof typeof icons;
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
 }
 
 export function Icon({ name, className, ...rest }: IconProps) {
-  const def = paths[name];
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={def.fill ? undefined : 1.8}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className ? `icon ${className}` : "icon"}
       aria-hidden="true"
       {...rest}
     >
-      {def.circles?.map(([cx, cy, r]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />)}
-      {def.rects?.map(([x, y, width, height, rx]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width={width} height={height} rx={rx ?? 0} />
-      ))}
-      {def.d ? <path d={def.d} fill={def.fill ? "currentColor" : "none"} stroke={def.fill ? "none" : "currentColor"} /> : null}
+      {icons[name]}
     </svg>
   );
 }

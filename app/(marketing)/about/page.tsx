@@ -26,7 +26,7 @@ export default function AboutPage() {
       />
 
       <section className="section-tight">
-        <div className="wrap about-grid">
+        <div className="wrap about-grid reveal">
           <article className="card about-vm">
             <p className="kicker">Our vision</p>
             <h2>A Tanzania where anyone can send and receive value in seconds.</h2>

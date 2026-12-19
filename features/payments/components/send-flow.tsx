@@ -4,12 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { buttonClass } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
-import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
-import { copyText } from "@/lib/clipboard";
-import { formatCountdown, formatSats, formatTzs } from "@/lib/format";
+import { formatCountdown, formatPhone, formatSats, formatTzs } from "@/lib/format";
 import type {
   PaymentResponse,
   PaymentStatusResponse,
@@ -17,6 +16,7 @@ import type {
   SendFormValues,
 } from "@/features/payments/types";
 
+const INVOICE_MS = 15 * 60 * 1000;
 const MIN_TZS = 2500;
 const MAX_TZS = 100000;
 const TERMINAL = new Set(["delivered", "expired", "failed"]);
@@ -55,7 +55,6 @@ function normalizePhone(input: string): string | null {
 const VODACOM_PHONE = /^255(74|75|76|79)\d{7}$/;
 
 export function SendFlow() {
-  const toast = useToast();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [phone, setPhone] = useState("");
   const [recipientName, setRecipientName] = useState("");
@@ -237,11 +236,6 @@ export function SendFlow() {
     startPoll(next.id);
   }
 
-  async function copyInvoice() {
-    if (!payment) return;
-    toast((await copyText(payment.invoice)) ? "Invoice copied" : "Copy not available");
-  }
-
   function sendAnother() {
     stopPoll();
     activePaymentIdRef.current = null;
@@ -253,23 +247,73 @@ export function SendFlow() {
   }
 
   if (step === 1) {
+    const amountValue = Number(amount.replace(/[^\d]/g, ""));
+    const amountState =
+      !amount ? "idle" : amountValue >= MIN_TZS && amountValue <= MAX_TZS ? "ok" : "bad";
+    const normalized = phone ? normalizePhone(phone) : null;
+    const phoneState = !phone ? "idle" : normalized && VODACOM_PHONE.test(normalized) ? "ok" : "bad";
+
     return (
-      <div className="card form-card">
+      <div className="card form-card send-card">
         <div className="form-head">
-          <span className="kicker">Send BTC</span>
-          <h1>Send BTC to M-Pesa</h1>
+          <span className="auth-step">
+            <i data-on="true" />
+            <i />
+            <i />
+            Step 1 of 3
+          </span>
+          <h1>Send to M-Pesa</h1>
           <p className="muted">Vodacom M-Pesa only. 2,500 to 100,000 TZS per transfer.</p>
         </div>
         <form className="form-stack" onSubmit={onQuote} noValidate>
-          <div className="field">
-            <label className="label" htmlFor="send-phone">
-              M-Pesa number
+          <div className="amount-field" data-state={amountState}>
+            <label className="label" htmlFor="send-amount">
+              Recipient gets
             </label>
+            <div className="amount-input">
+              <input
+                id="send-amount"
+                inputMode="numeric"
+                size={Math.max(amount.length, 1)}
+                placeholder="0"
+                autoComplete="off"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+              <span>TZS</span>
+            </div>
+            <div className="amount-presets" role="group" aria-label="Quick amounts">
+              {[5000, 10000, 25000, 50000].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={amountValue === preset}
+                  onClick={() => setAmount(String(preset))}
+                >
+                  {preset.toLocaleString("en-US")}
+                </button>
+              ))}
+            </div>
+            <p className="amount-note">
+              {amountState === "bad" ? "Choose between 2,500 and 100,000 TZS." : "You see the exact sats on the next screen."}
+            </p>
+          </div>
+
+          <div className="field">
+            <div className="label-row">
+              <label className="label" htmlFor="send-phone">
+                M-Pesa number
+              </label>
+              <span className="label-check" data-ok={phoneState === "ok" ? "true" : undefined}>
+                <Icon name="check" />
+                {phoneState === "ok" ? "Vodacom number" : phoneState === "bad" ? "Use a Vodacom 074, 075, 076 or 079 number" : "Vodacom only"}
+              </span>
+            </div>
             <input
               id="send-phone"
-              className="input"
+              className="input input-mono"
               inputMode="tel"
-              placeholder="0741234567"
+              placeholder="0741 234 567"
               autoComplete="off"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
@@ -277,7 +321,7 @@ export function SendFlow() {
           </div>
           <div className="field">
             <label className="label" htmlFor="send-name">
-              Recipient’s full registered name
+              Registered name
             </label>
             <input
               id="send-name"
@@ -288,21 +332,7 @@ export function SendFlow() {
               value={recipientName}
               onChange={(event) => setRecipientName(event.target.value)}
             />
-            <p className="hint">Enter the recipient’s name as registered with M-Pesa.</p>
-          </div>
-          <div className="field">
-            <label className="label" htmlFor="send-amount">
-              Amount the recipient gets (TZS)
-            </label>
-            <input
-              id="send-amount"
-              className="input"
-              inputMode="numeric"
-              placeholder="10000"
-              autoComplete="off"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-            />
+            <p className="field-hint">Exactly as it appears on the recipient’s M-Pesa account.</p>
           </div>
           {formError ? (
             <p className="error-text" role="alert">
@@ -327,17 +357,24 @@ export function SendFlow() {
     return (
       <div className="card form-card">
         <div className="form-head">
-          <span className="kicker">Confirm quote</span>
+          <span className="auth-step">
+            <i data-on="true" />
+            <i data-on="true" />
+            <i />
+            Step 2 of 3
+          </span>
           <h1>Check the numbers</h1>
-          <p className="muted">The exact sats amount is fixed when the invoice is created.</p>
+          <p className="muted">Nothing leaves your wallet until you pay the invoice on the next screen.</p>
         </div>
 
         <div className="summary-list">
           <div>
             <span>Recipient</span>
-            <strong>
-              {quoted.recipientName} · {quoted.recipient}
-            </strong>
+            <strong>{quoted.recipientName}</strong>
+          </div>
+          <div>
+            <span>M-Pesa number</span>
+            <strong className="mono">{formatPhone(quoted.recipient)}</strong>
           </div>
           <div>
             <span>Recipient gets</span>
@@ -351,8 +388,8 @@ export function SendFlow() {
             <span>SP Nodex fee</span>
             <strong>0%</strong>
           </div>
-          <div>
-            <span>Estimated total</span>
+          <div className="summary-total">
+            <span>You pay with Lightning</span>
             <strong>≈ {formatSats(quoted.estimatedSats)}</strong>
           </div>
           <div>
@@ -401,29 +438,44 @@ export function SendFlow() {
     <div className="invoice-wrap">
       <div className="card invoice-card">
         <div className="invoice-head">
-          <h1>Pay with Lightning</h1>
+          <div>
+            <span className="auth-step">
+              <i data-on="true" />
+              <i data-on="true" />
+              <i data-on="true" />
+              Step 3 of 3
+            </span>
+            <h1>Pay with Lightning</h1>
+          </div>
           <span className="invoice-status" role="status">
             {STATUS_TEXT[status] ?? status}
           </span>
         </div>
 
         {status === "pending_payment" ? (
-          <div className="invoice-body">
+          <>
+            <div className="invoice-progress" data-low={invoiceLeft > 0 && invoiceLeft < 120_000} aria-hidden="true">
+              <span style={{ transform: `scaleX(${Math.max(0, Math.min(1, invoiceLeft / INVOICE_MS))})` }} />
+            </div>
+            <div className="invoice-body">
+            <div className="pay-amount">
+              <span className="preview-label">Pay exactly</span>
+              <p>
+                <strong>{payment.amountSats.toLocaleString("en-US")}</strong>
+                <span>sats</span>
+              </p>
+            </div>
             <div className="qr-box" aria-label="Lightning invoice QR code">
               <QRCodeSVG
                 value={`lightning:${payment.invoice}`}
                 size={210}
                 bgColor="#ffffff"
-                fgColor="#17130e"
+                fgColor="#0a0a0b"
                 level="L"
                 marginSize={1}
               />
             </div>
             <div className="summary-list summary-compact">
-              <div>
-                <span>Amount</span>
-                <strong>{formatSats(payment.amountSats)}</strong>
-              </div>
               <div>
                 <span>Recipient</span>
                 <strong>{quoted?.recipientName}</strong>
@@ -433,16 +485,19 @@ export function SendFlow() {
                 <strong>{formatTzs(payment.amountTzs)}</strong>
               </div>
               <div>
-                <span>Expires in</span>
+                <span>Invoice expires in</span>
                 <strong className="mono">{formatCountdown(invoiceLeft)}</strong>
               </div>
             </div>
             <div className="raw-invoice mono">{payment.invoice}</div>
             <div className="invoice-actions">
-              <button type="button" className={buttonClass({ variant: "secondary" })} onClick={copyInvoice}>
-                <Icon name="copy" />
-                Copy invoice
-              </button>
+              <CopyButton
+                value={payment.invoice}
+                label="Copy invoice"
+                ariaLabel="Copy the Lightning invoice"
+                successMessage="Invoice copied"
+                className={buttonClass({ variant: "secondary" })}
+              />
               <a className={buttonClass({ variant: "primary" })} href={`lightning:${payment.invoice}`}>
                 Open in wallet
               </a>
@@ -459,7 +514,8 @@ export function SendFlow() {
               Opens Branta in a new tab so you can check this invoice before you pay. Also compare the amount and
               recipient name in your wallet.
             </p>
-          </div>
+            </div>
+          </>
         ) : (
           <div className="outcome">
             {status === "delivered" ? (

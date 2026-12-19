@@ -50,7 +50,7 @@ export default function HelpPage() {
       />
 
       <section className="section-tight">
-        <div className="wrap help-channels">
+        <div className="wrap help-channels reveal">
           <a className="card channel-card" href="mailto:contact@spnodex.xyz">
             <span className="channel-icon">
               <Icon name="mail" />
@@ -93,7 +93,7 @@ export default function HelpPage() {
       </section>
 
       <section className="section-tight">
-        <div className="wrap help-info-grid">
+        <div className="wrap help-info-grid reveal">
           <div className="card">
             <p className="kicker">Limits and supported numbers</p>
             <ul className="check-list">
@@ -122,7 +122,7 @@ export default function HelpPage() {
               <li>The recipient M-Pesa number and the amount in TZS.</li>
               <li>The time you paid and what the status shows.</li>
             </ul>
-            <p className="hint" style={{ marginTop: 14 }}>
+            <p className="hint aside-note">
               Logged in?{" "}
               <Link href="/app/help" className="inline-link">
                 Use Help inside your wallet
