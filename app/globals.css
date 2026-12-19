@@ -8465,3 +8465,54 @@ details[open] > summary .faq-icon {
     right: calc(50% + 118px);
   }
 }
+
+/* The cards beside the phone hang off the phone itself, not the column, so
+   they can never be pushed past the edge of the window. */
+.device-stage {
+  position: relative;
+  z-index: 2;
+}
+
+.device-stage .float-chip-in,
+.device-stage .float-sms {
+  left: auto;
+  right: auto;
+}
+
+.device-stage .float-chip-in {
+  top: 34%;
+  right: calc(100% - 28px);
+}
+
+.device-stage .float-sms {
+  bottom: 13%;
+  right: -84px;
+  width: 224px;
+}
+
+@media (max-width: 1180px) {
+  .device-stage .float-sms {
+    right: -28px;
+  }
+
+  .device-stage .float-chip-in {
+    right: calc(100% - 44px);
+  }
+}
+
+/* The SMS drops in from the top, the way a notification does. */
+.device-stage .float-sms {
+  top: 9%;
+  bottom: auto;
+  transform: translateY(-12px) scale(0.96);
+  transform-origin: top center;
+}
+
+.device-stage .float-sms[data-on] {
+  transform: none;
+}
+
+.device-stage .float-chip-in {
+  top: auto;
+  bottom: 26%;
+}

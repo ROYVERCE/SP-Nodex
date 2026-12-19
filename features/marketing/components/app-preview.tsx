@@ -165,7 +165,7 @@ export function AppPreview() {
   const amountValid = amount >= 2500;
 
   return (
-    <>
+    <div className="device-stage">
       <div
         className="device"
         data-scene={frame.scene}
@@ -392,6 +392,6 @@ export function AppPreview() {
           Umepokea TSh {n(Number(AMOUNT))}.00 kutoka SP NODEX. Salio lako jipya ni TSh {n(Number(AMOUNT) + 2400)}.00
         </p>
       </div>
-    </>
+    </div>
   );
 }
