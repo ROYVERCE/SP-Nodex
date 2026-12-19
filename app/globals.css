@@ -11124,3 +11124,26 @@ html {
 .cta-section {
   padding-block: var(--section-y) clamp(40px, 5vw, 72px);
 }
+
+/* Inner page heads are an introduction, not a hero: the first content block
+   sits inside the first screen. */
+.page-head {
+  padding-block: clamp(36px, 5vh, 64px) clamp(20px, 3vh, 32px);
+}
+
+.page-head h1 {
+  margin-top: 14px;
+}
+
+.page-head .lead {
+  margin-top: 12px;
+}
+
+.about-statements article {
+  gap: 10px;
+  padding: clamp(20px, 2.4vw, 28px);
+}
+
+.about-statements span {
+  padding-top: 10px;
+}
