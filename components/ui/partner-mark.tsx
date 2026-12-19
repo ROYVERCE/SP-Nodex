@@ -4,6 +4,28 @@ export type PartnerName = "bitcoin" | "lightning" | "mpesa" | "lnbits" | "chapsm
  * Partner marks drawn to match the real logos of the services SP Nodex uses,
  * sized for a 18px box and tinted with each brand's own colour.
  */
+/** The square glyph alone, for places where the name is set beside it. */
+export function PartnerGlyph({ name }: { name: PartnerName }) {
+  if (name === "bitcoin" || name === "lightning") return <PartnerMark name={name} />;
+  if (name === "lnbits") {
+    return (
+      <svg className="partner-mark" viewBox="0 0 24 24" role="img" aria-label="LNbits">
+        <circle cx="12" cy="12" r="12" fill="#673ab7" />
+        <path fill="#fff" d="M13.6 4.6 7.6 13.2h3.6l-1 6.2 6.2-8.7h-3.6l.8-6.1Z" />
+      </svg>
+    );
+  }
+  if (name === "chapsmart") {
+    return (
+      <svg className="partner-mark" viewBox="0 0 24 24" role="img" aria-label="ChapSmart">
+        <rect width="24" height="24" rx="7" fill="#0f9d58" />
+        <path fill="#fff" d="M14.2 4.8 7.4 13.4h3.5l-.8 5.8 6.4-8.1h-3.5l1.2-6.3Z" />
+      </svg>
+    );
+  }
+  return <PartnerMark name="mpesa" />;
+}
+
 export function PartnerMark({ name }: { name: PartnerName }) {
   if (name === "bitcoin") {
     return (

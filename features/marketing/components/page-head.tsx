@@ -18,7 +18,7 @@ export function PageHead({
         <p className="kicker">{kicker}</p>
         <h1>{title}</h1>
         <p className="lead">{lead}</p>
-        {updated ? <p className="page-updated mono">{updated}</p> : null}
+        {updated ? <p className="page-updated">{updated}</p> : null}
       </div>
     </header>
   );
@@ -30,8 +30,8 @@ export function DocCta() {
       <div className="wrap">
         <div className="cta-band cta-band-compact">
           <div>
-            <p className="kicker cta-kicker">Ready when you are</p>
-            <h2>Ready to send your first payment?</h2>
+            <p className="kicker cta-kicker">Get started</p>
+            <h2>Send your first payment today.</h2>
           </div>
           <Link href="/create" className="btn btn-lg cta-band-button">
             Create your wallet

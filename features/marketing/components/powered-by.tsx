@@ -1,32 +1,40 @@
-import { PartnerMark, type PartnerName } from "@/components/ui/partner-mark";
+import { PartnerGlyph, type PartnerName } from "@/components/ui/partner-mark";
 
-const partners: { name: PartnerName; label: string }[] = [
-  { name: "bitcoin", label: "Bitcoin" },
-  { name: "lightning", label: "Lightning Network" },
-  { name: "mpesa", label: "Vodacom M-Pesa" },
-  { name: "lnbits", label: "LNbits" },
-  { name: "chapsmart", label: "ChapSmart" },
+const route: { name: PartnerName; label: string; role: string }[] = [
+  { name: "bitcoin", label: "Bitcoin", role: "Your sats" },
+  { name: "lightning", label: "Lightning", role: "Carries the payment" },
+  { name: "lnbits", label: "LNbits", role: "Issues the invoice" },
+  { name: "chapsmart", label: "ChapSmart", role: "Converts to Shillings" },
+  { name: "mpesa", label: "Vodacom M-Pesa", role: "Lands on the phone" },
 ];
 
 /**
- * The rails a payment actually runs on. A slow spotlight moves along them, so
- * the row reads one name at a time instead of all five at once.
+ * Not a logo wall: the route itself. Each service is a stop, in the order a
+ * payment passes through them, and a pulse travels the route on a loop.
  */
 export function PoweredBy() {
   return (
-    <section className="rail" aria-labelledby="rail-label">
-      <div className="wrap rail-inner">
-        <p className="rail-label" id="rail-label">
+    <section className="route-strip" aria-labelledby="route-label">
+      <div className="wrap">
+        <p className="route-label" id="route-label">
           Every payment runs on
         </p>
-        <ul className="rail-marks">
-          {partners.map((partner, index) => (
-            <li key={partner.label} style={{ animationDelay: `${index * 420}ms` }}>
-              <PartnerMark name={partner.name} />
-              <span>{partner.label}</span>
+        <ol className="route-stops">
+          {route.map((stop, index) => (
+            <li key={stop.name} className="route-stop" style={{ ["--i" as string]: index }}>
+              <span className="route-glyph">
+                <PartnerGlyph name={stop.name} />
+              </span>
+              <strong>{stop.label}</strong>
+              <small>{stop.role}</small>
+              {index < route.length - 1 ? (
+                <span className="route-hop" aria-hidden="true">
+                  <i />
+                </span>
+              ) : null}
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </section>
   );

@@ -320,13 +320,13 @@ export default function HomePage() {
         <div className="wrap">
           <div className="cta-band reveal">
             <div className="cta-band-text">
-              <p className="kicker">Ready when you are</p>
+              <p className="kicker cta-kicker">Get started</p>
               <h2>Send your first payment today.</h2>
               <p>
                 Stuck on something? The <Link href="/help">Help center</Link> answers most questions in a line or two.
               </p>
             </div>
-            <Link href="/create" className={buttonClass({ variant: "primary", size: "lg" })}>
+            <Link href="/create" className="btn btn-lg cta-band-button">
               Create your wallet
               <Icon name="arrow" />
             </Link>

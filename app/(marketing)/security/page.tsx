@@ -1,4 +1,5 @@
 import { Icon, type IconName } from "@/components/ui/icon";
+import { LedgerTexture } from "@/components/ui/texture";
 import { PageHead } from "@/features/marketing/components/page-head";
 import { pageMetadata } from "@/lib/seo";
 
@@ -58,6 +59,39 @@ export default function SecurityPage() {
         lead="How we protect your wallet and what you can do to stay safe."
         updated="Last updated 16 December 2026"
       />
+
+      <section className="section-tight">
+        <div className="wrap plates">
+          <figure className="plate-card">
+            <div className="plate">
+              <LedgerTexture label="0 sats" sub="Held by SP Nodex" />
+            </div>
+            <figcaption>
+              <strong>Nothing to steal</strong>
+              <span>Your Bitcoin goes from your wallet to the payout. It never sits with us.</span>
+            </figcaption>
+          </figure>
+          <figure className="plate-card">
+            <div className="plate plate-hash" aria-hidden="true">
+              <div className="hash-line">
+                <span>You keep</span>
+                <code>BTC-4821 0937 5512 6604</code>
+              </div>
+              <span className="hash-arrow">
+                <Icon name="chevDown" />
+              </span>
+              <div className="hash-line hash-line-out">
+                <span>We store</span>
+                <code>9f2c 41ae 07d3 b86e … e41a</code>
+              </div>
+            </div>
+            <figcaption>
+              <strong>Your ID never leaves your hands</strong>
+              <span>We keep a keyed hash of it. It checks your login and cannot be turned back into your ID.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
 
       <section className="section-tight">
         <div className="wrap security-grid">

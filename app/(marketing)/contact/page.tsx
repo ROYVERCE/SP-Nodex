@@ -40,10 +40,6 @@ export default function ContactPage() {
       <section className="section-tight">
         <div className="wrap contact-layout">
           <div className="contact-main">
-            <div className="section-head">
-              <p className="kicker">Send a message</p>
-              <h2>Tell us what happened</h2>
-            </div>
             <ContactForm />
           </div>
 
