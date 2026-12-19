@@ -88,16 +88,6 @@ export default function HomePage() {
           <div className="hero-art">
             <GridTexture />
             <AppPreview />
-            <span className="float-chip float-chip-in">
-              <PartnerMark name="lightning" />
-              <b>6,398 sats</b>
-              paid
-            </span>
-            <span className="float-chip float-chip-out">
-              <PartnerMark name="mpesa" />
-              <b>10,000 TZS</b>
-              delivered
-            </span>
           </div>
         </div>
       </section>
