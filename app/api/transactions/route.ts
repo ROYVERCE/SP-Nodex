@@ -1,7 +1,5 @@
-import { currentWallet } from "@/lib/auth";
-import { db } from "@/lib/database/client";
-import { refreshPayment, TERMINAL } from "@/lib/payments/refresh";
-import { transactionResponse } from "@/lib/payments/response";
+import { currentWallet } from "@/features/auth/server/session";
+import { listTransactions } from "@/features/transactions/server/queries";
 import { fail, ok } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -11,24 +9,7 @@ export async function GET() {
     const wallet = await currentWallet();
     if (!wallet) return fail(401, "unauthenticated", "Sign in required.");
 
-    const { data, error } = await db()
-      .from("payment_requests")
-      .select("*")
-      .eq("wallet_id", wallet.id)
-      .order("created_at", { ascending: false })
-      .limit(50);
-    if (error) throw error;
-
-    const transactions = [];
-    let refreshed = 0;
-    for (const payment of data ?? []) {
-      let row = payment;
-      if (!TERMINAL.has(payment.status) && refreshed < 5) {
-        row = (await refreshPayment(payment)).row;
-        refreshed += 1;
-      }
-      transactions.push(transactionResponse(row));
-    }
+    const transactions = await listTransactions(wallet.id, 50);
     return ok({ transactions });
   } catch (error) {
     console.error("[transactions]", error);

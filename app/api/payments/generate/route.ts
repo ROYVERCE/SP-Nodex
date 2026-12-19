@@ -1,12 +1,12 @@
-import { currentWallet } from "@/lib/auth";
+import { currentWallet } from "@/features/auth/server/session";
 import {
   invoiceIdFromVerifyUrl,
   ProviderError,
   readInvoice,
   requestInvoice,
-} from "@/lib/chapsmart";
+} from "@/features/payments/server/chapsmart";
 import { db } from "@/lib/database/client";
-import { paymentResponse } from "@/lib/payments/response";
+import { paymentResponse } from "@/features/payments/server/response";
 import { allow, clientIp, fail, ok } from "@/lib/security";
 import { isVodacomMpesa, normalizeTzPhone, quoteSchema, idempotencyKeySchema, maskPhone } from "@/lib/validation";
 
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   try {
     const wallet = await currentWallet();
     if (!wallet) return fail(401, "unauthenticated", "Sign in required.");
-    if (!allow(clientIp(req), 5, 60_000)) {
+    if (!allow(`payments:generate:${clientIp(req)}`, 5, 60_000)) {
       return fail(429, "rate_limited", "Too many invoice requests. Please try again shortly.");
     }
 

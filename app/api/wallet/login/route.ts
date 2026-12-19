@@ -1,4 +1,4 @@
-import { hashWalletId, startSession } from "@/lib/auth";
+import { hashWalletId, startSession } from "@/features/auth/server/session";
 import { db } from "@/lib/database/client";
 import { allow, clientIp, fail, ok } from "@/lib/security";
 import { loginSchema } from "@/lib/validation";
@@ -6,7 +6,7 @@ import { loginSchema } from "@/lib/validation";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  if (!allow(clientIp(req), 10, 60_000)) {
+  if (!allow(`wallet:login:${clientIp(req)}`, 10, 60_000)) {
     return fail(429, "rate_limited", "Too many login attempts. Please try again shortly.");
   }
 

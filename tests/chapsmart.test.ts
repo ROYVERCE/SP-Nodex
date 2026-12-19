@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { isVodacomMpesa, normalizeTzPhone, quoteSchema } from "../lib/validation";
-import { estimateSats, getMetadata, invoiceIdFromVerifyUrl, requestInvoice } from "../lib/chapsmart";
+import { estimateSats, getMetadata, invoiceIdFromVerifyUrl, requestInvoice } from "../features/payments/server/chapsmart";
 
 assert.equal(normalizeTzPhone("0741 234 567"), "255741234567");
 assert.equal(normalizeTzPhone("+255741234567"), "255741234567");

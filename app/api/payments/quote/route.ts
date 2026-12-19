@@ -1,5 +1,5 @@
-import { currentWallet } from "@/lib/auth";
-import { getMetadata, estimateSats, ProviderError, PROVIDER_FEE_RATE } from "@/lib/chapsmart";
+import { currentWallet } from "@/features/auth/server/session";
+import { getMetadata, estimateSats, ProviderError, PROVIDER_FEE_RATE } from "@/features/payments/server/chapsmart";
 import { allow, clientIp, fail, ok } from "@/lib/security";
 import { isVodacomMpesa, normalizeTzPhone, quoteSchema } from "@/lib/validation";
 
@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   try {
     if (!await currentWallet()) return fail(401, "unauthenticated", "Sign in required.");
-    if (!allow(clientIp(req), 10, 60_000)) {
+    if (!allow(`payments:quote:${clientIp(req)}`, 10, 60_000)) {
       return fail(429, "rate_limited", "Too many quote requests. Please try again shortly.");
     }
 
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       recipient: phone,
       recipientName: parsed.data.recipientName,
       amountTzs: parsed.data.amountTzs,
-      providerFeePercent: PROVIDER_FEE_RATE * 100,
+      providerFeePercent: Number((PROVIDER_FEE_RATE * 100).toFixed(2)),
       estimatedSats: estimateSats(parsed.data.amountTzs, metadata.currency.multiplier),
       quoteExpiresAt: new Date(Date.now() + 60_000).toISOString(),
     });
