@@ -6,19 +6,24 @@ export function PageHead({
   title,
   lead,
   updated,
+  children,
 }: {
   kicker: string;
   title: string;
   lead: string;
   updated?: string;
+  /** Anything the reader acts on straight away: a search, a pair of links. */
+  children?: React.ReactNode;
 }) {
   return (
     <header className="page-head">
+      <div className="page-head-field" aria-hidden="true" />
       <div className="wrap">
-        <p className="kicker">{kicker}</p>
+        <p className="page-kicker">{kicker}</p>
         <h1>{title}</h1>
         <p className="lead">{lead}</p>
         {updated ? <p className="page-updated">{updated}</p> : null}
+        {children ? <div className="page-head-extra">{children}</div> : null}
       </div>
     </header>
   );

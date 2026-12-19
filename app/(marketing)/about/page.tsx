@@ -26,60 +26,83 @@ export default function AboutPage() {
       />
 
       <section className="section-tight">
-        <div className="wrap about-grid reveal">
-          <article className="card about-vm">
-            <p className="kicker">Our vision</p>
+        <div className="wrap about-statements">
+          <article>
+            <p>Vision</p>
             <h2>A Tanzania where anyone can send and receive value in seconds.</h2>
-            <p>
-              At a fair and visible price, without needing a bank account or anyone&apos;s permission.
-            </p>
+            <span>At a fair and visible price, without needing a bank account or anyone&apos;s permission.</span>
           </article>
-          <article className="card about-vm about-vm-accent">
-            <p className="kicker">Our mission</p>
+          <article>
+            <p>Mission</p>
             <h2>Make Bitcoin useful for everyday payments.</h2>
-            <p>
+            <span>
               We turn a Lightning payment into M-Pesa money on a recipient&apos;s phone, with a clear quote before every
               payment.
-            </p>
+            </span>
           </article>
         </div>
       </section>
 
       <section className="section-tight">
-        <div className="wrap doc-grid">
-          <article className="prose">
-            <h2>Why we built it</h2>
-            <p>
-              Traditional transfers can be slow and expensive. Bitcoin over Lightning settles in about a minute. The
-              missing piece was a local way to cash out, so we built the bridge to M-Pesa.
-            </p>
-            <h2>Where we are now</h2>
-            <p>
-              Sending Bitcoin to Vodacom M-Pesa numbers is live. Buying airtime with Bitcoin is next.
-            </p>
-            <h2>Who builds it</h2>
-            <p>
-              SP Nodex is built by Classic, a Computer Engineering student in Dar es Salaam. Get in touch through the{" "}
-              <a href="/contact">contact page</a>.
-            </p>
-          </article>
+        <div className="wrap">
+          <div className="head-row">
+            <h2>The short story.</h2>
+            <p>Why it exists, where it is, and who is behind it.</p>
+          </div>
+          <div className="about-story">
+            <article>
+              <span className="about-story-icon">
+                <Icon name="spark" />
+              </span>
+              <strong>Why we built it</strong>
+              <p>
+                Bitcoin over Lightning settles in about a minute. The missing piece was a local way to cash out, so we
+                built the bridge to M-Pesa.
+              </p>
+            </article>
+            <article>
+              <span className="about-story-icon">
+                <Icon name="trend" />
+              </span>
+              <strong>Where we are now</strong>
+              <p>
+                Sending Bitcoin to Vodacom M-Pesa numbers is live. <em>Next:</em> buying airtime with Bitcoin.
+              </p>
+            </article>
+            <article>
+              <span className="about-story-icon">
+                <Icon name="user" />
+              </span>
+              <strong>Who builds it</strong>
+              <p>
+                Classic, a Computer Engineering student in Dar es Salaam. Questions go straight to them through the{" "}
+                <a href="/contact" className="inline-link">
+                  contact page
+                </a>
+                .
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
 
-          <aside className="card about-values">
-            <p className="kicker">What we stand for</p>
-            <ul className="value-list">
-              {values.map((value) => (
-                <li key={value.title}>
-                  <span className="value-icon">
-                    <Icon name={value.icon} />
-                  </span>
-                  <div>
-                    <strong>{value.title}</strong>
-                    <p>{value.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </aside>
+      <section className="section-tight">
+        <div className="wrap">
+          <div className="head-row">
+            <h2>What we stand for.</h2>
+            <p>Four rules every screen in the wallet follows.</p>
+          </div>
+          <ul className="about-values">
+            {values.map((value) => (
+              <li key={value.title}>
+                <span className="about-story-icon">
+                  <Icon name={value.icon} />
+                </span>
+                <strong>{value.title}</strong>
+                <p>{value.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

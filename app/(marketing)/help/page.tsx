@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { FaqList } from "@/features/marketing/components/faq-list";
-import { DocCta, PageHead } from "@/features/marketing/components/page-head";
+import { StatusPill } from "@/components/ui/status-pill";
+import type { PaymentStatus } from "@/features/payments/types";
+import { HelpCenter } from "@/features/marketing/components/help-search";
+import { DocCta } from "@/features/marketing/components/page-head";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -40,95 +41,99 @@ const problems = [
   },
 ];
 
+const statuses: { status: PaymentStatus; meaning: string }[] = [
+  { status: "pending_payment", meaning: "We have not seen your Bitcoin yet. Pay the invoice before it expires." },
+  { status: "paid_processing", meaning: "Your Bitcoin arrived. The Shillings are on their way to M-Pesa." },
+  { status: "delivered", meaning: "The recipient has the money. A PDF receipt is ready." },
+  { status: "expired", meaning: "The invoice ran out before it was paid. Nothing left your wallet." },
+  { status: "failed", meaning: "The payout did not go through. Contact us with the reference." },
+];
+
 export default function HelpPage() {
   return (
     <>
-      <PageHead
-        kicker="Help center"
-        title="How can we help?"
-        lead="Pick your problem for step-by-step fixes, or contact us directly. If it is about a payment, include its support reference."
+      <HelpCenter
+        items={problems}
+        lead="Search the common problems, or pick a topic. If it is about a payment, keep its support reference handy."
       />
 
       <section className="section-tight">
-        <div className="wrap help-channels reveal">
-          <a className="card channel-card" href="mailto:contact@spnodex.xyz">
-            <span className="channel-icon">
-              <Icon name="mail" />
-            </span>
+        <div className="wrap">
+          <div className="head-row">
+            <h2>What a status means.</h2>
+            <p>Every payment shows one of these in Activity. Most need nothing from you.</p>
+          </div>
+          <ol className="status-track">
+            {statuses.map((item) => (
+              <li key={item.status} data-status={item.status}>
+                <StatusPill status={item.status} />
+                <p>{item.meaning}</p>
+              </li>
+            ))}
+          </ol>
+          <dl className="help-limits">
             <div>
-              <strong>Email support</strong>
-              <span>contact@spnodex.xyz</span>
+              <dt>Network</dt>
+              <dd>Vodacom M-Pesa</dd>
             </div>
-          </a>
-          <a className="card channel-card" href="tel:+255614303771">
-            <span className="channel-icon">
-              <Icon name="call" />
-            </span>
             <div>
-              <strong>Call us</strong>
-              <span>+255 614 303 771</span>
+              <dt>Numbers starting</dt>
+              <dd className="mono">074 075 076 079</dd>
             </div>
-          </a>
-          <Link className="card channel-card" href="/contact">
-            <span className="channel-icon">
-              <Icon name="send" />
-            </span>
             <div>
-              <strong>Send a message</strong>
-              <span>Use the contact form</span>
+              <dt>Each transfer</dt>
+              <dd>2,500 to 100,000 TZS</dd>
             </div>
-          </Link>
+            <div>
+              <dt>Airtime</dt>
+              <dd>Not available yet</dd>
+            </div>
+          </dl>
         </div>
       </section>
 
       <section className="section-tight">
-        <div className="wrap faq-grid">
-          <div className="faq-intro">
-            <p className="kicker">Common problems</p>
-            <h2>Fix it yourself, fast.</h2>
-            <p className="lead">Most payment questions are answered here. For anything else, support is one email away.</p>
-          </div>
-          <FaqList items={problems} />
-        </div>
-      </section>
-
-      <section className="section-tight">
-        <div className="wrap help-info-grid reveal">
-          <div className="card">
-            <p className="kicker">Limits and supported numbers</p>
-            <ul className="check-list">
-              <li>
-                <Icon name="check" />
-                <span>
-                  <strong>Vodacom M-Pesa only:</strong> 0740 to 0769 and 0790 to 0799.
+        <div className="wrap">
+          <div className="help-reach">
+            <div className="help-reach-text">
+              <h2>Still stuck?</h2>
+              <p>
+                Send your support reference, the recipient number, the amount and what the status shows. Logged in?{" "}
+                <Link href="/app/help" className="inline-link">
+                  Report it from your wallet
+                </Link>{" "}
+                and the details are filled in for you.
+              </p>
+            </div>
+            <div className="help-reach-links">
+              <a className="channel-card" href="mailto:contact@spnodex.xyz">
+                <span className="channel-icon">
+                  <Icon name="mail" />
                 </span>
-              </li>
-              <li>
-                <Icon name="check" />
                 <span>
-                  <strong>Each transfer:</strong> between 2,500 and 100,000 TZS.
+                  <strong>Email</strong>
+                  <small>contact@spnodex.xyz</small>
                 </span>
-              </li>
-              <li>
-                <Icon name="info" />
-                <span>Airtime purchases are not available yet.</span>
-              </li>
-            </ul>
-          </div>
-          <div className="card">
-            <p className="kicker">What to include when you contact us</p>
-            <ul className="tick-list">
-              <li>Your support reference, shown on the payment screen and in Activity.</li>
-              <li>The recipient M-Pesa number and the amount in TZS.</li>
-              <li>The time you paid and what the status shows.</li>
-            </ul>
-            <p className="hint aside-note">
-              Logged in?{" "}
-              <Link href="/app/help" className="inline-link">
-                Use Help inside your wallet
-              </Link>{" "}
-              to send a report with your details filled in.
-            </p>
+              </a>
+              <a className="channel-card" href="tel:+255614303771">
+                <span className="channel-icon">
+                  <Icon name="call" />
+                </span>
+                <span>
+                  <strong>Call</strong>
+                  <small>+255 614 303 771</small>
+                </span>
+              </a>
+              <Link className="channel-card" href="/contact">
+                <span className="channel-icon">
+                  <Icon name="send" />
+                </span>
+                <span>
+                  <strong>Message</strong>
+                  <small>Contact form</small>
+                </span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>

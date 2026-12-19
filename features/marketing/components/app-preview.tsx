@@ -245,7 +245,7 @@ export function AppPreview() {
                   data-ready={(phoneValid && amountValid) || undefined}
                   data-press={frame.press || undefined}
                 >
-                  Review
+                  Get quote
                 </span>
               </div>
             ) : null}
@@ -286,7 +286,7 @@ export function AppPreview() {
                       <circle cx="10" cy="10" r="8" pathLength="100" />
                     </svg>
                   </span>
-                  Quote holds for <b className="mono">15:00</b>
+                  Quote valid for <b className="mono">0:58</b>
                 </p>
 
                 <span className="device-cta" data-ready data-press={frame.press || undefined}>

@@ -158,7 +158,7 @@ export default function HomePage() {
                 <div className="studio-step-text">
                   <span>02</span>
                   <strong>Pay from your wallet</strong>
-                  <p>Scan it, or open it in one tap. The quote holds for fifteen minutes.</p>
+                  <p>Scan it, or open it in one tap. The invoice holds for fifteen minutes.</p>
                 </div>
               </div>
 

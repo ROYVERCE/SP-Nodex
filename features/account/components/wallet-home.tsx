@@ -225,7 +225,11 @@ export function WalletHome({
                 <dd>Vodacom M-Pesa</dd>
               </div>
               <div>
-                <dt>Quote holds</dt>
+                <dt>Quote valid for</dt>
+                <dd>60 seconds</dd>
+              </div>
+              <div>
+                <dt>Invoice valid for</dt>
                 <dd>15 minutes</dd>
               </div>
             </dl>
