@@ -40,9 +40,7 @@ export function SiteFooter() {
               <Logo />
               <span>SP Nodex</span>
             </Link>
-            <p>
-              Bitcoin and digital payment solutions, built in Dar es Salaam. Lightning in, M-Pesa out.
-            </p>
+            <p>Pay in Bitcoin over Lightning. They receive Shillings on M-Pesa, usually inside a minute.</p>
             <div className="footer-socials" aria-label="Social media">
               {socials.map((social) => (
                 <a
@@ -92,8 +90,12 @@ export function SiteFooter() {
         </div>
 
         <div className="footer-bottom">
-          <span>© 2026 SP Nodex. Payments over Lightning, payouts to M-Pesa.</span>
-          <span className="footer-location">Dar es Salaam, Tanzania</span>
+          <span>© {new Date().getFullYear()} SP Nodex</span>
+          <span className="footer-location">Made in Dar es Salaam</span>
+          <a href="#main" className="footer-top-link">
+            Back to top
+            <Icon name="arrowUpRight" />
+          </a>
         </div>
       </div>
     </footer>

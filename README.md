@@ -1,52 +1,164 @@
-# SP Nodex | Send Bitcoin. They get M-Pesa.
+# SP Nodex
 
-SP Nodex is a Next.js 16 (App Router) app that lets you send Bitcoin over the Lightning Network and have anyone in Tanzania receive Vodacom M-Pesa in about a minute. No email, no password.
+**Pay in Bitcoin. They receive Shillings on M-Pesa.**
 
-Built on [chapsmart-lnurl](https://github.com/bmosha00/chapsmart-lnurl) (LNURL-pay + LUD-21 verify). ChapSmart needs no API key.
+SP Nodex is a web wallet for Tanzania. You enter a Vodacom M-Pesa number and an amount in
+Shillings, pay a Lightning invoice from any Lightning wallet, and the recipient gets the money
+on their phone, usually inside a minute. There is no email and no password: your wallet ID is
+your login.
 
-## Setup
+Live at [spnodex.xyz](https://spnodex.xyz).
 
-1. `cp .env.example .env.local`, fill Supabase keys, set `WALLET_PEPPER` (`openssl rand -hex 32`).
-2. Run `supabase/migrations/001_init.sql` in the Supabase SQL editor.
-3. `npm install && npm run test && npm run dev`
+---
 
-Open http://localhost:3000.
+## How a payment works
 
-## Structure
+```
+ You                      SP Nodex                     ChapSmart              Recipient
+  │  number + amount  ──▶  quote (valid 60 s)
+  │                        invoice (valid 15 min) ──▶  LNURL-pay
+  │  pay from any  ───────────────────────────────▶   Lightning
+  │  Lightning wallet                                  converts to TZS  ──▶  M-Pesa SMS
+  │  ◀── status: Waiting → Processing → Delivered ◀── verify (LUD-21)
+  │  PDF receipt
+```
 
-- `app/(marketing)/`: public pages (`/`, `/about`, `/learn`, `/security`, `/help`, `/contact`, `/terms`, `/privacy`), statically rendered.
-- `app/(auth)/`: `/login` and `/create`; redirects signed-in wallets to `/app`.
-- `app/(app)/`: authenticated wallet shell at `/app`, `/app/send`, `/app/activity`, `/app/settings`, `/app/help`.
-- `app/api/`: route handlers for wallet, quotes, invoices, status polling, receipts and transactions.
-- `components/ui/`: shared primitives; `components/site/`: public chrome.
-- `features/{auth,payments,transactions,receipts,account,marketing}/`: feature components, server logic and types.
-- `lib/`: API client, formatting, validation, rate limiting, Supabase client and SEO helpers.
+| Status       | Meaning                                                    |
+| ------------ | ---------------------------------------------------------- |
+| `Waiting`    | Invoice created, no Bitcoin seen yet                       |
+| `Processing` | Bitcoin received, Shillings on their way to M-Pesa         |
+| `Delivered`  | The recipient has the money; a PDF receipt is ready        |
+| `Expired`    | The invoice ran out before it was paid; nothing was taken  |
+| `Failed`     | The payout did not go through; contact support             |
 
-Server Components fetch initial data; Client Components handle forms, polling and interactive UI. All database access, secrets and business logic stay server-only (`server-only`), and every protected route/API checks the session and scopes queries by `wallet_id`.
+**Limits set by the payout provider:** Vodacom M-Pesa only (numbers starting 074, 075, 076 or
+079), 2,500 to 100,000 TZS per transfer, a 2.2% payout fee on top. SP Nodex adds no fee of
+its own.
 
-## Flow
+---
 
-1. `POST /api/wallet/create` `{displayName}` → returns `walletId` once, sets an httpOnly session cookie. `POST /api/wallet/login` opens an existing wallet; `GET /api/wallet/me` checks the session; `POST /api/wallet/logout` ends it.
-2. `POST /api/payments/quote` `{phone, recipientName, amountTzs}` → estimate (rate, 2.2% fee, sats, 60s validity).
-3. `POST /api/payments/generate` (same body, header `Idempotency-Key`) → Lightning invoice with fixed sats and 15-minute expiry.
-4. The send screen polls `GET /api/payments/status/:id` (2s then 5s). The server calls ChapSmart `verify`, at most once per 4s per payment.
-   `pending_payment` → `paid_processing` → `delivered` | `expired` | `failed`. The UI shows support notes when `needsSupport` (15+ min processing) or `providerUnavailable`.
-5. `GET /api/transactions` returns history for the signed-in wallet (newest 5 unfinished payments refreshed, recipient phone masked). The activity screen refreshes every 10s while any payment is pending.
-6. `GET /api/receipts/:id` returns a PDF receipt once Bitcoin is received (`paid_processing` or `delivered`), scoped to the signed-in wallet.
+## Quick start
 
-The full wallet ID is only kept in the tab's `sessionStorage` after creation/login for copy/download; otherwise the app shows a masked ID (`BTC-••••••••••••<last 4>`).
+You need **Node.js 20.9 or newer** and a free **[Supabase](https://supabase.com)** project.
 
-## Rules from the provider
+```bash
+# 1. Install
+git clone <this repo> sp-nodex && cd sp-nodex
+npm install
 
-- Vodacom M-Pesa only (0740–0769, 0790–0799), 2,500–100,000 TZS, fee 2.2% on top, invoice expires in 15 minutes.
-- 30 requests/min per IP: the server enforces a global 25/min budget and rate-limits its own API routes.
+# 2. Configure
+cp .env.example .env.local
+#    then fill in the three values described below
 
-## Before real money
+# 3. Create the database tables
+#    Supabase dashboard → SQL editor → paste and run supabase/migrations/001_init.sql
 
-- Replace in-memory rate limits with Redis/Upstash if you run more than one instance.
-- Wallet ID is the only credential; consider an optional PIN. Test with small amounts first.
-- Confirm with ChapSmart that your server IP and volume are acceptable.
+# 4. Run
+npm run dev
+```
 
-## Domain
+Open [http://localhost:3000](http://localhost:3000), choose **Create wallet**, save the ID it
+gives you, and you are in.
 
-Production domain: https://spnodex.xyz (Vercel → Project → Settings → Domains).
+### Environment variables
+
+| Name                        | Required | Where to get it                                                            |
+| --------------------------- | -------- | -------------------------------------------------------------------------- |
+| `SUPABASE_URL`              | yes      | Supabase → Project Settings → API → Project URL                            |
+| `SUPABASE_SERVICE_ROLE_KEY` | yes      | Supabase → Project Settings → API → `service_role` key (server only)       |
+| `WALLET_PEPPER`             | yes      | Any long random secret: `openssl rand -hex 32`. Never change it once live. |
+| `CHAPSMART_BASE_URL`        | no       | Defaults to `https://chapsmart.com/.well-known/lnurlp`                     |
+
+`WALLET_PEPPER` is mixed into every wallet ID hash. If it changes, every existing wallet ID
+stops working. Keep `.env.local` out of git; only `.env.example` is committed.
+
+### Scripts
+
+| Command             | What it does                                   |
+| ------------------- | ---------------------------------------------- |
+| `npm run dev`       | Start the dev server on port 3000              |
+| `npm run build`     | Production build                               |
+| `npm start`         | Serve the production build                     |
+| `npm run typecheck` | TypeScript check, no output files              |
+| `npm run test`      | Tests for the ChapSmart integration            |
+
+---
+
+## Project map
+
+```
+app/
+  (marketing)/       Public pages: home, about, learn, security, help, contact, terms, privacy
+  (auth)/            /create and /login; signed-in visitors are sent to /app
+  (app)/app/         The wallet: home, send, activity, settings, help
+  api/               Route handlers: wallet, quotes, invoices, status, receipts, transactions
+  globals.css        The whole design system: tokens, components, pages, motion
+components/
+  ui/                Shared pieces: Icon (Lucide), buttons, pills, partner marks, textures
+  site/              Public navigation, footer and theme switch
+features/
+  auth/              Create and log in, session handling, the wallet card
+  payments/          Send flow, quotes, invoices, ChapSmart client, status refresh
+  transactions/      Activity list and receipt sheet
+  receipts/          PDF receipts
+  account/           Wallet shell and wallet home
+  marketing/         Landing page pieces: hero phone, route strip, converter, help search
+lib/                 API client, formatting, validation, rate limits, Supabase, SEO
+supabase/migrations/ Database schema
+tests/               ChapSmart tests
+```
+
+Server components load data; client components handle forms, polling and motion. Database
+access, secrets and business logic are marked `server-only`, and every protected page and API
+route checks the session and scopes queries to the signed-in wallet.
+
+---
+
+## API
+
+All routes live under `/api` and return JSON.
+
+| Method & path                  | Purpose                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `POST /wallet/create`          | `{ displayName }` → returns the wallet ID **once** and starts a session |
+| `POST /wallet/login`           | `{ walletId }` → starts a session                                       |
+| `GET  /wallet/me`              | The signed-in wallet                                                    |
+| `POST /wallet/logout`          | Ends the session                                                        |
+| `POST /payments/quote`         | `{ phone, recipientName, amountTzs }` → rate, fee, sats; valid 60 s     |
+| `POST /payments/generate`      | Same body plus an `Idempotency-Key` header → Lightning invoice, 15 min  |
+| `GET  /payments/status/:id`    | Current status; the server checks ChapSmart at most every 4 s           |
+| `GET  /transactions`           | History for the signed-in wallet, recipient numbers masked              |
+| `GET  /receipts/:id`           | PDF receipt once the Bitcoin has arrived                                |
+
+---
+
+## Security notes
+
+- **The wallet ID is the only credential.** It is shown once at creation, stored only as a
+  keyed hash, and cannot be recovered. The full ID lives in the tab's `sessionStorage` so it
+  can be copied or downloaded; everywhere else it is masked as `BTC-••••••••••••1234`.
+- **Non-custodial.** You pay the provider's invoice from your own wallet. SP Nodex never holds
+  Bitcoin.
+- **Sessions** are random tokens stored hashed, in an `HttpOnly`, `SameSite=Strict` cookie,
+  expiring after 7 days.
+- **Rate limits** protect every route, and outgoing calls to ChapSmart stay under 25 a minute
+  (the provider allows 30 per IP).
+
+### Before handling real money
+
+- Rate limits are in memory. Move them to Redis or Upstash if you run more than one instance.
+- Consider an optional PIN on top of the wallet ID.
+- Confirm your server IP and expected volume with ChapSmart, and test with small amounts.
+
+---
+
+## Design
+
+The interface is a dark and yellow system written by hand in `app/globals.css`: Geist and Geist
+Mono, one accent colour for money and actions, surfaces instead of outlines, and motion that
+respects `prefers-reduced-motion`. Light and dark themes switch from the navigation bar. The
+hero phone, route strip and converter on the home page run on the same rate and fee maths as
+the real send flow.
+
+Built on [chapsmart-lnurl](https://github.com/bmosha00/chapsmart-lnurl) (LNURL-pay and LUD-21
+verify).
