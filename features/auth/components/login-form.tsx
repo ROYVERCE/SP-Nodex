@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { api, errorMessage } from "@/lib/api/client";
+import { WalletCardArt } from "./wallet-card-art";
 import { rememberWalletId } from "./wallet-id-storage";
 
 export function LoginForm() {
@@ -39,8 +40,11 @@ export function LoginForm() {
   }
 
   const looksValid = /^BTC-\d{16}$/.test(walletId.trim().toUpperCase());
+  const typedDigits = walletId.toUpperCase().replace(/^BTC-?/, "").replace(/\D/g, "").slice(0, 16);
 
   return (
+    <div className="auth-split">
+      <WalletCardArt name="" placeholder="Opens on log in" digits={typedDigits} label="Wallet ID" />
     <div className="auth-card card">
       <div className="auth-tabs" role="tablist" aria-label="Wallet access">
         <Link href="/create" className="auth-tab" role="tab" aria-selected="false">
@@ -78,7 +82,15 @@ export function LoginForm() {
             spellCheck={false}
             autoFocus
             aria-invalid={Boolean(error) || undefined}
-            onChange={(event) => setWalletId(event.target.value)}
+            onChange={(event) => {
+              // Accept the ID however it was saved: spaces, lower case, no prefix.
+              const raw = event.target.value.toUpperCase().replace(/\s/g, "");
+              const digitsOnly = /^\d+$/.test(raw);
+              setWalletId(digitsOnly && raw.length >= 4 ? `BTC-${raw}` : raw);
+              if (error) setError("");
+            }}
+            inputMode="text"
+            maxLength={24}
           />
         </div>
 
@@ -104,6 +116,7 @@ export function LoginForm() {
           .
         </span>
       </div>
+    </div>
     </div>
   );
 }

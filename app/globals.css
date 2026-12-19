@@ -10305,3 +10305,301 @@ details[open] > summary .faq-icon {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ==========================================================================
+   63. Auth: the card and the form
+   Left, the wallet as a card that fills in while you type. Right, the form.
+   One composition, centred, no columns of empty space.
+   ========================================================================== */
+
+.auth-split {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 420px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 5vw, 64px);
+  width: 100%;
+  max-width: 940px;
+}
+
+.wcard-stage {
+  perspective: 900px;
+}
+
+.wcard {
+  --gx: 30%;
+  --gy: 20%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.586;
+  padding: 22px 24px;
+  border: 1px solid #2a2a2a;
+  border-radius: 22px;
+  background: #121212;
+  color: #ededed;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 30px 60px -28px rgba(0, 0, 0, 0.7),
+    0 12px 24px -12px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transition: transform 600ms var(--spring);
+  will-change: transform;
+}
+
+/* A dot plate that lifts under the pointer, so the card reads as a surface. */
+.wcard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(#2e2e2e 1px, transparent 1.3px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(60% 80% at var(--gx) var(--gy), #000, transparent 75%);
+  -webkit-mask-image: radial-gradient(60% 80% at var(--gx) var(--gy), #000, transparent 75%);
+}
+
+.wcard::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  bottom: -60px;
+  z-index: -1;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 34px solid #1a1a1a;
+}
+
+.wcard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wcard-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.wcard-brand .brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.wcard-net {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  background: #1d1d1d;
+  font-size: 0.6875rem;
+  line-height: 22px;
+  color: #a6a6a6;
+}
+
+.wcard-id small,
+.wcard-bottom small {
+  display: block;
+  font-size: 0.6875rem;
+  color: #767676;
+}
+
+.wcard-id p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font: 500 clamp(1rem, 1.9vw, 1.25rem) / 1 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.wcard-prefix {
+  color: var(--accent-fill);
+}
+
+.wcard-group i {
+  font-style: normal;
+  color: #3a3a3a;
+  transition: color 200ms ease;
+}
+
+.wcard-group i[data-on] {
+  color: #ededed;
+}
+
+.wcard-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wcard-bottom strong {
+  display: block;
+  max-width: 200px;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wcard-bottom strong[data-empty] {
+  color: #4a4a4a;
+}
+
+/* Sixteen ticks, one per digit, the way a PIN pad shows progress. */
+.wcard-meter {
+  display: grid;
+  grid-template-columns: repeat(8, 5px);
+  gap: 4px;
+}
+
+.wcard-meter i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  transition:
+    background-color 200ms ease,
+    transform 300ms var(--spring);
+}
+
+.wcard-meter i[data-on] {
+  background: var(--accent-fill);
+}
+
+.wcard[data-complete] .wcard-meter i {
+  background: var(--ok);
+}
+
+.wcard[data-complete] {
+  border-color: #33402f;
+}
+
+/* The form card sits beside it at the same visual weight. */
+.auth-split .auth-card {
+  max-width: none;
+}
+
+.auth-card .callout {
+  border-left: 0;
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+}
+
+.auth-trust {
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .auth-split {
+    grid-template-columns: minmax(0, 420px);
+    gap: 20px;
+  }
+
+  .wcard-stage {
+    width: 100%;
+    max-width: 360px;
+    margin-inline: auto;
+  }
+
+  .wcard {
+    padding: 18px 20px;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .wcard-id p {
+    font-size: 0.9375rem;
+    gap: 4px 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wcard {
+    transition: none;
+  }
+}
+
+/* No spinners on the phone: waiting is a soft pulse, the payout shows the
+   rail it is on until the check replaces it. */
+.phone-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  animation: soft-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes soft-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+.phone-seal {
+  background: #1d1d1d;
+}
+
+.phone-seal .partner-wordmark {
+  width: 34px;
+  height: auto;
+  transition: opacity 200ms ease;
+}
+
+.phone-seal[data-done] .partner-wordmark {
+  opacity: 0;
+}
+
+/* The phone sits on the page, not in a pool of shadow. */
+.hero-art .device {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 40px 80px -40px rgba(0, 0, 0, 0.55);
+}
+
+.hero-art .texture-grid {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-pulse {
+    animation: none;
+  }
+}
+
+.wcard::after {
+  content: none;
+}
+
+/* Step pips are dots, never bars. */
+.auth-step i,
+.auth-step i[data-on="true"] {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.wcard-group {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.wcard-group i {
+  display: inline-block;
+  width: 0.62em;
+  text-align: center;
+}

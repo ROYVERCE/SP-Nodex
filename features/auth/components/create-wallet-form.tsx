@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
+import { WalletCardArt } from "./wallet-card-art";
 import { downloadWalletBackup, rememberWalletId } from "./wallet-id-storage";
 
 interface CreatedWallet {
@@ -66,6 +67,13 @@ export function CreateWalletForm() {
 
   if (created) {
     return (
+      <div className="auth-split">
+        <WalletCardArt
+          name={created.displayName}
+          digits={created.walletId.replace(/\D/g, "")}
+          reveal
+          label="Your wallet ID"
+        />
       <div className="auth-card card">
         <div className="auth-head">
           <span className="auth-step">
@@ -112,10 +120,13 @@ export function CreateWalletForm() {
           <Icon name="arrow" />
         </button>
       </div>
+      </div>
     );
   }
 
   return (
+    <div className="auth-split">
+      <WalletCardArt name={displayName} digits="" label="Your ID is made for you" />
     <div className="auth-card card">
       <div className="auth-tabs" role="tablist" aria-label="Wallet access">
         <Link href="/create" className="auth-tab" role="tab" aria-selected="true">
@@ -133,20 +144,7 @@ export function CreateWalletForm() {
           Step 1 of 2
         </span>
         <h1>Create your wallet</h1>
-        <p className="muted">No email, no password. Choose a display name to get started.</p>
-      </div>
-
-      <div className="identity-preview">
-        <span className="avatar avatar-lg" aria-hidden="true">
-          {displayName.trim().charAt(0).toUpperCase() || "?"}
-        </span>
-        <div className="identity-preview-text">
-          <strong data-empty={displayName.trim() ? undefined : "true"}>
-            {displayName.trim() || "Your display name"}
-          </strong>
-          <span>BTC-••••••••••••••••</span>
-        </div>
-        <span className="pill pill-muted">Preview</span>
+        <p className="muted">No email and no password. Pick the name shown in your wallet; we make the ID.</p>
       </div>
 
       <form className="auth-form" onSubmit={onCreate} noValidate>
@@ -205,6 +203,7 @@ export function CreateWalletForm() {
           Log in
         </Link>
       </p>
+    </div>
     </div>
   );
 }

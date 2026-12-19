@@ -310,7 +310,7 @@ export function AppPreview() {
                     </>
                   ) : (
                     <>
-                      <span className="phone-spin" aria-hidden="true" />
+                      <span className="phone-pulse" aria-hidden="true" />
                       Waiting for your wallet
                     </>
                   )}
@@ -323,7 +323,7 @@ export function AppPreview() {
               <div className="device-view phone-settle" key="settle">
                 <div className="phone-sum">
                   <span className="phone-seal" data-done={frame.scene === "done" || undefined} aria-hidden="true">
-                    <span className="phone-spin" />
+                    <PartnerMark name="mpesa" />
                     <Icon name="check" />
                   </span>
                   <p>
