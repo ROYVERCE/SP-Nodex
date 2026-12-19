@@ -30,3 +30,13 @@ export function formatCountdown(ms: number): string {
   const s = total % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
 }
+
+/** "ASHA MWAIPAYA" reads as "Asha Mwaipaya" in lists; receipts keep the original. */
+export function formatName(name: string): string {
+  return name.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (_, lead: string, c: string) => lead + c.toUpperCase());
+}
+
+export function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
+}

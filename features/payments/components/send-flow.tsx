@@ -54,10 +54,17 @@ function normalizePhone(input: string): string | null {
 
 const VODACOM_PHONE = /^255(74|75|76|79)\d{7}$/;
 
-export function SendFlow() {
+export function SendFlow({
+  initialPhone = "",
+  initialName = "",
+}: {
+  /** Prefilled from "Send again", so a repeat payment is only an amount. */
+  initialPhone?: string;
+  initialName?: string;
+} = {}) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [phone, setPhone] = useState("");
-  const [recipientName, setRecipientName] = useState("");
+  const [phone, setPhone] = useState(initialPhone);
+  const [recipientName, setRecipientName] = useState(initialName);
   const [amount, setAmount] = useState("");
   const [formError, setFormError] = useState("");
   const [quoteError, setQuoteError] = useState("");

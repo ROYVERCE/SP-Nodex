@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { StatusPill } from "@/components/ui/status-pill";
 import { api } from "@/lib/api/client";
-import { formatDateTime, formatPhone, formatTzs } from "@/lib/format";
+import { formatDateTime, formatName, formatPhone, formatTzs, initialsOf } from "@/lib/format";
 import type { Transaction } from "../types";
 import { ReceiptSheet } from "./receipt-sheet";
 
@@ -92,11 +92,11 @@ export function TransactionList({
               onClick={() => setSelected(item)}
               aria-label={`View receipt for ${formatTzs(item.amountTzs)} to ${item.recipientName ?? formatPhone(item.recipient)}`}
             >
-              <span className="wallet-row-icon">
-                <Icon name="send" />
+              <span className="wallet-row-icon" data-status={item.status}>
+                {item.recipientName ? initialsOf(item.recipientName) : <Icon name="phone" />}
               </span>
               <span className="wallet-row-main">
-                <strong>{item.recipientName ?? formatPhone(item.recipient)}</strong>
+                <strong>{item.recipientName ? formatName(item.recipientName) : formatPhone(item.recipient)}</strong>
                 <small>
                   {formatPhone(item.recipient)} · {formatDateTime(item.createdAt)}
                 </small>
