@@ -89,7 +89,7 @@ export default function AboutPage() {
               </span>
               <strong>Who builds it</strong>
               <p>
-                Classic, a Computer Engineering student in Dar es Salaam. Questions go straight to them through the{" "}
+                A crew of passionate developers in the crypto space. Questions go straight to us through the{" "}
                 <a href="/contact" className="inline-link">
                   contact page
                 </a>
