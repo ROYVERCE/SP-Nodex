@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { WalletIdentity } from "@/features/account/components/wallet-identity";
 import { TransactionRows } from "@/features/transactions/components/transaction-list";
 import type { Transaction } from "@/features/transactions/types";
-import { formatName, formatPhone, initialsOf } from "@/lib/format";
+import { avatarTone, formatName, formatPhone, initialsOf } from "@/lib/format";
 
 import { useTransactions } from "@/features/transactions/use-transactions";
 import { recentPeople } from "../summary";
@@ -63,45 +63,48 @@ export function WalletHome({
       </header>
 
       <div className="desk-grid">
-        <div className="desk-main">
-          <PayoutChart transactions={transactions} now={now} />
+        <PayoutChart transactions={transactions} now={now} />
 
-          {people.length > 0 ? (
-            <section className="desk-people" aria-labelledby="people-title">
-              <h2 id="people-title">Send again</h2>
-              <p className="hint">Choose a name, then enter the full number for privacy.</p>
-              <ul>
-                {people.map((person) => {
-                  const local = formatPhone(person.phone);
-                  const name = person.name ? formatName(person.name) : local;
-                  return (
-                    <li key={person.id}>
-                      <Link href={`/app/send?repeat=${encodeURIComponent(person.id)}`}>
-                        <span className="desk-person-avatar">{initialsOf(person.name || "M P")}</span>
-                        <span className="desk-person-text">
-                          <strong>{name}</strong>
-                          <small className="mono">{local}</small>
-                        </span>
-                        <Icon name="arrowUpRight" className="desk-person-go" />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ) : null}
-
-          <section className="desk-panel">
-            <div className="desk-panel-head">
-              <h2>Recent activity</h2>
-              <Link href="/app/activity" className="section-link">
-                View all
-                <Icon name="chev" />
-              </Link>
-            </div>
-            <TransactionRows transactions={transactions.slice(0, 5)} delayed={delayed} />
+        {people.length > 0 ? (
+          <section className="desk-people" aria-labelledby="people-title">
+            <h2 id="people-title">Send again</h2>
+            <p className="hint">Enter the full number on the next step.</p>
+            <ul>
+              {people.map((person) => {
+                const local = formatPhone(person.phone);
+                const name = person.name ? formatName(person.name) : local;
+                return (
+                  <li key={person.id}>
+                    <Link
+                      aria-label={`Send again to ${name}, ${local}`}
+                      href={`/app/send?repeat=${encodeURIComponent(person.id)}`}
+                    >
+                      <span className="desk-person-avatar" data-tone={avatarTone(person.name)}>
+                        {initialsOf(person.name || "M P")}
+                      </span>
+                      <span className="desk-person-text">
+                        <strong>{name}</strong>
+                        <small className="mono">{local}</small>
+                      </span>
+                      <Icon name="arrowUpRight" className="desk-person-go" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
-        </div>
+        ) : null}
+
+        <section className="desk-panel">
+          <div className="desk-panel-head">
+            <h2>Recent activity</h2>
+            <Link href="/app/activity" className="section-link">
+              View all
+              <Icon name="chev" />
+            </Link>
+          </div>
+          <TransactionRows transactions={transactions.slice(0, 5)} delayed={delayed} />
+        </section>
 
         <aside className="desk-side">
           <WalletIdentity displayName={displayName} maskedId={maskedId} />
@@ -123,7 +126,7 @@ export function WalletHome({
               </span>
               <span>
                 <strong>Wallet ID</strong>
-                <small>Your only login, keep a copy</small>
+                <small>How to keep your login safe</small>
               </span>
               <Icon name="chev" className="desk-link-go" />
             </Link>
@@ -132,7 +135,7 @@ export function WalletHome({
                 <Icon name="help" />
               </span>
               <span>
-                <strong>Something stuck?</strong>
+                <strong>Payment support</strong>
                 <small>When a payout has not arrived</small>
               </span>
               <Icon name="chev" className="desk-link-go" />

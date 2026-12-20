@@ -25,7 +25,7 @@ export function PayoutChart({ transactions, now }: { transactions: Transaction[]
   return (
     <section className={styles.panel} aria-label="M-Pesa payouts">
       <div className={styles.row}>
-        <h2>Paid to M-Pesa</h2>
+        <h2>M-Pesa payouts</h2>
         <div className={styles.switcher} role="group" aria-label="Period">
           {[7, 14].map((n) => (
             <button
@@ -36,7 +36,7 @@ export function PayoutChart({ transactions, now }: { transactions: Transaction[]
                 setPeriod(n);
               }}
             >
-              {n}D
+              {n} days
             </button>
           ))}
         </div>
@@ -46,7 +46,7 @@ export function PayoutChart({ transactions, now }: { transactions: Transaction[]
           {(active?.total ?? total).toLocaleString("en-US")} <span>TZS</span>
         </p>
         <p>
-          {active ? date.format(active.start) : `Last ${period} days`}
+          {active ? date.format(active.start) : `Total delivered in ${period} days`}
           {transactions.length === 50 && " · Latest 50 transfers"}
         </p>
       </div>
@@ -55,6 +55,7 @@ export function PayoutChart({ transactions, now }: { transactions: Transaction[]
           <div className={styles.plot} role="group" aria-label="Select a day to inspect payouts">
             {days.map((day) => (
               <button
+                title={`${date.format(day.start)} · ${formatTzs(day.total)}`}
                 key={day.start}
                 aria-label={`${date.format(day.start)}, ${formatTzs(day.total)}`}
                 aria-pressed={day === active}
@@ -71,6 +72,7 @@ export function PayoutChart({ transactions, now }: { transactions: Transaction[]
                 Show total
               </button>
             )}
+            {!active && <span>{date.format(days[Math.floor(period / 2)].start)}</span>}
             <span>Today</span>
           </div>
         </>

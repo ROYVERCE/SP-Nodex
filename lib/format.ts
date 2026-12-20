@@ -41,3 +41,8 @@ export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
 }
+
+/** Keep a recipient's avatar consistent between shortcuts and recent activity. */
+export function avatarTone(name: string): number {
+  return Array.from(initialsOf(name)).reduce((tone, letter) => (tone + letter.charCodeAt(0)) % 4, 0);
+}

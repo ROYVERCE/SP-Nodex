@@ -4849,10 +4849,7 @@ details[open] > summary .faq-icon {
 .studio-dots {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(var(--line-2) 1px, transparent 1px);
   background-size: 22px 22px;
-  mask-image: radial-gradient(90% 80% at 50% 48%, #000 10%, transparent 72%);
-  -webkit-mask-image: radial-gradient(90% 80% at 50% 48%, #000 10%, transparent 72%);
   pointer-events: none;
 }
 
@@ -5404,7 +5401,6 @@ details[open] > summary .faq-icon {
 }
 
 .studio-dots {
-  background-image: radial-gradient(var(--line-3) 1px, transparent 1px);
 }
 
 /* ==========================================================================
@@ -5719,10 +5715,7 @@ details[open] > summary .faq-icon {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(var(--line-2) 1px, transparent 1px);
   background-size: 24px 24px;
-  mask-image: radial-gradient(52% 58% at 50% 46%, #000 20%, transparent 100%);
-  -webkit-mask-image: radial-gradient(52% 58% at 50% 46%, #000 20%, transparent 100%);
   pointer-events: none;
 }
 
@@ -6424,10 +6417,7 @@ details[open] > summary .faq-icon {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(#e2ae00 1.2px, transparent 1.4px);
   background-size: 18px 18px;
-  mask-image: linear-gradient(100deg, transparent 30%, #000 85%);
-  -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 85%);
 }
 
 .cta-band h2 {
@@ -6620,7 +6610,6 @@ details[open] > summary .faq-icon {
   left: calc(50% + 44px);
   right: calc(-50% + 44px);
   height: 2px;
-  background-image: radial-gradient(circle, var(--line-3) 1px, transparent 1.2px);
   background-size: 8px 2px;
   background-repeat: repeat-x;
   background-position: left center;
@@ -7248,17 +7237,17 @@ details[open] > summary .faq-icon {
 }
 
 .desk > *,
-.desk-main > *,
+.desk-grid > *,
 .desk-side > * {
   animation: rise 520ms var(--ease-out) both;
 }
 
-.desk-main > :nth-child(2),
+.desk-grid > :nth-child(2),
 .desk-side > :nth-child(1) {
   animation-delay: 60ms;
 }
 
-.desk-main > :nth-child(3),
+.desk-grid > :nth-child(3),
 .desk-side > :nth-child(2) {
   animation-delay: 120ms;
 }
@@ -7295,7 +7284,6 @@ details[open] > summary .faq-icon {
   align-items: start;
 }
 
-.desk-main,
 .desk-side {
   display: flex;
   flex-direction: column;
@@ -7570,7 +7558,7 @@ details[open] > summary .faq-icon {
 
 @media (prefers-reduced-motion: reduce) {
   .desk > *,
-  .desk-main > *,
+  .desk-grid > *,
   .desk-side > * {
     animation: none;
   }
@@ -7735,10 +7723,7 @@ details[open] > summary .faq-icon {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(var(--line-2) 1px, transparent 1.2px);
   background-size: 20px 20px;
-  mask-image: radial-gradient(50% 80% at 50% 0%, #000 0%, transparent 100%);
-  -webkit-mask-image: radial-gradient(50% 80% at 50% 0%, #000 0%, transparent 100%);
 }
 
 .page-head .wrap {
@@ -8470,10 +8455,7 @@ details[open] > summary .faq-icon {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(#2e2e2e 1px, transparent 1.3px);
   background-size: 14px 14px;
-  mask-image: radial-gradient(60% 80% at var(--gx) var(--gy), #000, transparent 75%);
-  -webkit-mask-image: radial-gradient(60% 80% at var(--gx) var(--gy), #000, transparent 75%);
 }
 
 .wcard::after {
@@ -9582,8 +9564,6 @@ html {
   transition:
     rotate 800ms var(--spring),
     translate 800ms var(--spring);
-  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) 50% / 12px 100%;
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) 50% / 12px 100%;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -9751,9 +9731,6 @@ html {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: repeating-conic-gradient(var(--text-3) 0 0.8deg, transparent 0.8deg 6deg);
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 26px), #000 calc(100% - 26px) calc(100% - 20px), transparent calc(100% - 20px));
-  mask: radial-gradient(closest-side, transparent calc(100% - 26px), #000 calc(100% - 26px) calc(100% - 20px), transparent calc(100% - 20px));
   opacity: 0.6;
 }
 

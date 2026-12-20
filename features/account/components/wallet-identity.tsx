@@ -7,9 +7,8 @@ export function WalletIdentity({ displayName, maskedId }: { displayName: string;
         </span>
         <div className="wallet-card-who">
           <strong>{displayName}</strong>
-          <span>Non custodial. Lightning only.</span>
+          <span>Lightning wallet</span>
         </div>
-        <span className="pill pill-mint">Ready to send</span>
       </div>
 
       <div className="wallet-card-id">
@@ -17,7 +16,7 @@ export function WalletIdentity({ displayName, maskedId }: { displayName: string;
         <div className="wallet-card-id-row">
           <code className="wallet-id-value">{maskedId}</code>
         </div>
-        <span className="hint">Use your saved backup when you need to log in again.</span>
+        <span className="hint">Keep a private backup for your next login.</span>
       </div>
     </section>
   );

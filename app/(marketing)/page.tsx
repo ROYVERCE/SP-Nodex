@@ -66,19 +66,19 @@ export default async function HomePage() {
                 </span>
               </h1>
               <p className="hero-lead">
-                Send Bitcoin from any Lightning wallet. Your recipient gets Tanzanian shillings on Vodacom M-Pesa,
-                usually within a minute.
+                Send Bitcoin over Lightning. They get shillings on Vodacom M-Pesa in Tanzania.
               </p>
               <div className="hero-actions">
                 <Link href="/create" className={buttonClass({ variant: "primary", size: "lg" })}>
-                  Create your wallet
+                  Create wallet
                   <Glyph name="arrow" />
                 </Link>
                 <Link href="/learn" className={buttonClass({ variant: "secondary", size: "lg" })}>
-                  See how it works
+                  How it works
                 </Link>
               </div>
               <p className="hero-proof">
+                <span>Usually under a minute</span>
                 <span>0% SP Nodex fee</span>
                 <span>No email or password</span>
               </p>
@@ -356,7 +356,7 @@ export default async function HomePage() {
                 </p>
               </div>
               <Link href="/create" className="btn btn-lg cta-band-button">
-                Create your wallet
+                Create wallet
                 <Glyph name="arrow" />
               </Link>
             </div>
