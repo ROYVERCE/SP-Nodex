@@ -869,12 +869,6 @@ form .label-row {
   color: var(--text-2);
   font-weight: 540;
 }
-.inner .about-statements article p::before {
-  content: "";
-  width: 18px;
-  height: 2px;
-  background: var(--accent);
-}
 .inner .about-statements article {
   border-radius: 18px;
 }
