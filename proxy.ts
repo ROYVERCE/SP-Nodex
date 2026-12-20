@@ -89,12 +89,9 @@ function requestHost(request: NextRequest): string {
 }
 
 function requestOrigin(request: NextRequest, host: string): string {
-  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-  const protocol =
-    forwardedProto === "https" || forwardedProto === "http"
-      ? forwardedProto
-      : request.nextUrl.protocol.replace(/:$/, "");
-  return `${protocol}://${host}`;
+  // Use the URL protocol Next derived for the request rather than a
+  // client-supplied forwarding header. Production app requests use APP_ORIGIN.
+  return `${request.nextUrl.protocol.replace(/:$/, "")}://${host}`;
 }
 
 export function proxy(request: NextRequest) {

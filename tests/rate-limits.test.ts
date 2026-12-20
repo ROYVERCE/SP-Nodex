@@ -5,10 +5,11 @@ const request = (headers: Record<string, string> = {}) => new Request("https://a
 
 async function testSharedLimits() {
   const originalFetch = globalThis.fetch;
-  const names = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "TRUSTED_CLIENT_IP_HEADER"] as const;
+  const names = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "TRUSTED_CLIENT_IP_HEADER", "WALLET_PEPPER"] as const;
   const originalEnv = names.map((name) => process.env[name]);
   process.env.SUPABASE_URL = "https://supabase.example.test";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-key";
+  process.env.WALLET_PEPPER = "test-pepper";
   delete process.env.TRUSTED_CLIENT_IP_HEADER;
 
   let result: boolean | "unavailable" = true;

@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/database/client";
@@ -29,7 +29,12 @@ function trustedIpBucket(req: Request): string | null {
   const family = isIP(raw);
   if (!family || raw.includes("%")) return null;
   const ip = family === 6 ? new URL(`http://[${raw}]`).hostname : raw;
-  return createHash("sha256").update(ip).digest("hex");
+  const secret = process.env.WALLET_PEPPER;
+  if (!secret) throw new Error("WALLET_PEPPER missing");
+  return createHmac("sha256", secret)
+    .update("spnodex:rate-limit-ip:v1:")
+    .update(ip)
+    .digest("hex");
 }
 
 type RateLimitOptions =
@@ -37,7 +42,13 @@ type RateLimitOptions =
   | { ipLimit: number; walletId: string; walletLimit: number };
 
 export async function enforceRateLimit(req: Request, action: string, options: RateLimitOptions) {
-  const ip = trustedIpBucket(req);
+  let ip: string | null = null;
+  try {
+    ip = trustedIpBucket(req);
+  } catch {
+    console.error("[rate-limit] IP hashing secret unavailable", action);
+    return fail(503, "rate_limit_unavailable", "Temporarily unavailable. Please try again shortly.");
+  }
   const limits: RateLimit[] = [];
   if (options.walletId !== undefined) {
     limits.push({ bucket: `${action}:wallet:${options.walletId}`, limit: options.walletLimit });

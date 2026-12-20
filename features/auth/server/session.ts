@@ -27,7 +27,7 @@ export async function startSession(walletId: string) {
   const { error } = await db().from("wallet_sessions").insert({ wallet_id: walletId, session_hash: sha(token), expires_at: expires.toISOString() } as any);
   if (error) throw error;
   // Host-only cookie: no Domain attribute, so the app session is never shared
-  // with the marketing host at spnodex.xyz.
+  // with the marketing host at www.spnodex.xyz.
   (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires });
 }
 
@@ -54,9 +54,13 @@ export interface AuthedWallet { id: string; displayName: string; hint: string; s
 export async function currentWallet(): Promise<AuthedWallet | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
-  const { data } = await db().from("wallet_sessions")
+  const { data, error } = await db().from("wallet_sessions")
     .select("expires_at, revoked_at, wallets(id, display_name, id_hint, status, created_at)")
     .eq("session_hash", sha(token)).maybeSingle();
+  if (error) {
+    console.error("[session] lookup failed", error);
+    throw error;
+  }
   const row: any = data;
   const w = row?.wallets;
   if (!row || !w || row.revoked_at || new Date(row.expires_at) < new Date() || w.status !== "active") return null;
