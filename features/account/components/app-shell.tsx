@@ -34,7 +34,7 @@ const titles: Record<string, string> = {
 };
 
 function isActive(pathname: string, href: string, exact?: boolean) {
-  if (exact) return pathname === href;
+  if (exact) return pathname === href || (href === "/app" && pathname === "/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -99,7 +99,8 @@ export function AppShell({ displayName, children }: { displayName: string; child
     router.refresh();
   }
 
-  const title = titles[pathname] ?? "Wallet";
+  const titlePathname = pathname === "/" ? "/app" : pathname;
+  const title = titles[titlePathname] ?? "Wallet";
 
   return (
     <div className="wallet-shell">
@@ -218,13 +219,13 @@ export function AppShell({ displayName, children }: { displayName: string; child
             ))}
             <div className="drawer-rule" />
             {secondary.map((item) => (
-              <Link key={item.href} href={item.href} className="drawer-link" onClick={() => setOpen(false)}>
+              <a key={item.href} href={item.href} className="drawer-link" onClick={() => setOpen(false)}>
                 <Icon
                   name={item.icon}
                   selected={isActive(pathname, item.href, "exact" in item && item.exact === true)}
                 />
                 {item.label}
-              </Link>
+              </a>
             ))}
           </nav>
           <div className="drawer-cta">

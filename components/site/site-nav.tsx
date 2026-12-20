@@ -102,12 +102,12 @@ export function SiteNav() {
           </nav>
           <div className="nav-actions">
             <ThemeToggle />
-            <Link href="/login" className="btn btn-secondary btn-sm nav-login">
+            <a href="/login" className="btn btn-secondary btn-sm nav-login">
               Log in
-            </Link>
-            <Link href="/create" className="btn btn-primary btn-sm nav-create">
+            </a>
+            <a href="/create" className="btn btn-primary btn-sm nav-create">
               Create wallet
-            </Link>
+            </a>
             <button
               ref={burgerRef}
               type="button"
@@ -163,12 +163,12 @@ export function SiteNav() {
             ))}
           </nav>
           <div className="drawer-cta">
-            <Link href="/login" className="btn btn-secondary btn-block" onClick={() => setOpen(false)}>
+            <a href="/login" className="btn btn-secondary btn-block" onClick={() => setOpen(false)}>
               Log in
-            </Link>
-            <Link href="/create" className="btn btn-primary btn-block" onClick={() => setOpen(false)}>
+            </a>
+            <a href="/create" className="btn btn-primary btn-block" onClick={() => setOpen(false)}>
               Create wallet
-            </Link>
+            </a>
           </div>
         </div>
       </div>

@@ -26,6 +26,8 @@ export async function startSession(walletId: string) {
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
   const { error } = await db().from("wallet_sessions").insert({ wallet_id: walletId, session_hash: sha(token), expires_at: expires.toISOString() } as any);
   if (error) throw error;
+  // Host-only cookie: no Domain attribute, so the app session is never shared
+  // with the marketing host at spnodex.xyz.
   (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires });
 }
 
@@ -38,7 +40,13 @@ export async function endSession() {
       .eq("session_hash", sha(token));
     if (error) throw error;
   }
-  cookieStore.delete(COOKIE);
+  cookieStore.delete({
+    name: COOKIE,
+    path: "/",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  });
 }
 
 export interface AuthedWallet { id: string; displayName: string; hint: string; status: string; createdAt: string }

@@ -33,9 +33,9 @@ export default function NotFound() {
                 Back home
                 <Glyph name="arrow" />
               </Link>
-              <Link href="/help" className={buttonClass({ variant: "secondary", size: "lg" })}>
+              <a href="/help" className={buttonClass({ variant: "secondary", size: "lg" })}>
                 Visit Help center
-              </Link>
+              </a>
             </div>
           </div>
         </section>

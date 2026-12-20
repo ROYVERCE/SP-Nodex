@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { PageHead } from "@/features/marketing/components/page-head";
 import { pageMetadata } from "@/lib/seo";
 
@@ -75,7 +74,7 @@ export default function PrivacyPage() {
             <section>
               <h2>Your choices</h2>
               <p>
-                You can <Link href="/app/settings" className="inline-link">log out</Link> at any time and clear your
+                You can <a href="/app/settings" className="inline-link">log out</a> at any time and clear your
                 browser data. To ask about your data, write to{" "}
                 <a href="mailto:contact@spnodex.xyz" className="inline-link">
                   contact@spnodex.xyz

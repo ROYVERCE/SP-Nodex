@@ -62,9 +62,9 @@ export function SiteFooter() {
               <h3>{column.heading}</h3>
               <div className="footer-links">
                 {column.links.map((link) => (
-                  <Link key={link.href} href={link.href}>
+                  <a key={link.href} href={link.href}>
                     {link.label}
-                  </Link>
+                  </a>
                 ))}
               </div>
             </nav>
@@ -81,10 +81,10 @@ export function SiteFooter() {
                 <Icon name="call" />
                 +255 614 303 771
               </a>
-              <Link href="/contact">
+              <a href="/contact">
                 <Icon name="send" />
                 Send a message
-              </Link>
+              </a>
             </div>
           </div>
         </div>

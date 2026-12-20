@@ -117,9 +117,9 @@ export function LoginForm() {
           <Icon name="info" />
           <span>
             Lost your wallet ID? It cannot be recovered because we only store a hash of it. Create a new wallet or{" "}
-            <Link href="/help" className="inline-link">
+            <a href="/help" className="inline-link">
               get help
-            </Link>
+            </a>
             .
           </span>
         </div>

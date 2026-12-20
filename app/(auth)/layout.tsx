@@ -1,11 +1,13 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { Icon } from "@/components/ui/icon";
 import { Logo } from "@/components/ui/logo";
 import { currentWallet } from "@/features/auth/server/session";
+import { APP_ORIGIN, MARKETING_ORIGIN } from "@/lib/routing";
+import { getSurface } from "@/lib/routing/surface";
 
 export const metadata = {
+  metadataBase: new URL(APP_ORIGIN),
   title: "Wallet",
   robots: { index: false, follow: false },
 };
@@ -19,15 +21,17 @@ const points = [
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const wallet = await currentWallet();
   if (wallet) redirect("/app");
+  const surface = await getSurface();
+  const homeHref = surface === "app" ? `${MARKETING_ORIGIN}/` : "/";
 
   return (
     <div className="auth-shell">
       <div className="auth-field" aria-hidden="true" />
       <header className="auth-bar">
-        <Link className="brand" href="/" aria-label="SP Nodex home">
+        <a className="brand" href={homeHref} aria-label="SP Nodex home">
           <Logo />
           <span>SP Nodex</span>
-        </Link>
+        </a>
         <ThemeToggle />
       </header>
       <main id="main" className="auth-main">

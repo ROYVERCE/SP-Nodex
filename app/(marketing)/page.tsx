@@ -93,10 +93,10 @@ export default async function HomePage() {
                 Send Bitcoin over Lightning. They get shillings on Vodacom M-Pesa in Tanzania.
               </p>
               <div className="hero-actions">
-                <Link href="/create" className={buttonClass({ variant: "primary", size: "lg" })}>
+                <a href="/create" className={buttonClass({ variant: "primary", size: "lg" })}>
                   Create wallet
                   <Glyph name="arrow" />
-                </Link>
+                </a>
                 <Link href="/learn" className={buttonClass({ variant: "secondary", size: "lg" })}>
                   How it works
                 </Link>
@@ -366,10 +366,10 @@ export default async function HomePage() {
                   Stuck on something? The <Link href="/help">Help center</Link> answers most questions in a line or two.
                 </p>
               </div>
-              <Link href="/create" className="btn btn-lg cta-band-button">
+              <a href="/create" className="btn btn-lg cta-band-button">
                 Create wallet
                 <Glyph name="arrow" />
-              </Link>
+              </a>
             </div>
           </div>
         </section>

@@ -57,7 +57,7 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
           </span>
           <Icon name="chev" className="wallet-row-chev" />
         </Link>
-        <Link href="/about" className="wallet-row">
+        <a href="/about" className="wallet-row">
           <span className="wallet-row-icon">
             <Icon name="users" />
           </span>
@@ -66,8 +66,8 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
             <small>Our vision and mission</small>
           </span>
           <Icon name="chev" className="wallet-row-chev" />
-        </Link>
-        <Link href="/terms" className="wallet-row">
+        </a>
+        <a href="/terms" className="wallet-row">
           <span className="wallet-row-icon">
             <Icon name="file" />
           </span>
@@ -75,8 +75,8 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
             <strong>Terms of Service</strong>
           </span>
           <Icon name="chev" className="wallet-row-chev" />
-        </Link>
-        <Link href="/privacy" className="wallet-row">
+        </a>
+        <a href="/privacy" className="wallet-row">
           <span className="wallet-row-icon">
             <Icon name="lock" />
           </span>
@@ -84,14 +84,14 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
             <strong>Privacy Policy</strong>
           </span>
           <Icon name="chev" className="wallet-row-chev" />
-        </Link>
+        </a>
       </div>
 
       <p className="hint">
         Need to switch wallets? Log out from the menu, then log in with your wallet ID.{" "}
-        <Link href="/help" className={buttonClass({ variant: "ghost", size: "sm" })}>
+        <a href="/help" className={buttonClass({ variant: "ghost", size: "sm" })}>
           Visit Help center
-        </Link>
+        </a>
       </p>
     </div>
   );

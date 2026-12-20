@@ -29,7 +29,7 @@ test("legacy ID can be retrieved for backup without erasing or writing it", (t) 
 });
 
 test("document policy uses fresh nonces and does not allow arbitrary inline scripts", () => {
-  const req = new NextRequest("https://wallet.example/login", {
+  const req = new NextRequest("https://app.spnodex.xyz/login", {
     headers: { "x-nonce": "untrusted-client-value" },
   });
   const policy = proxy(req).headers.get("Content-Security-Policy") ?? "";

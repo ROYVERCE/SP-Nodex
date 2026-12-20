@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Glyph } from "@/components/ui/glyph";
 import { SplitText } from "@/components/ui/split-text";
 
@@ -62,10 +61,10 @@ export function DocCta() {
             <p className="kicker cta-kicker">Get started</p>
             <h2>Send your first payment today.</h2>
           </div>
-          <Link href="/create" className="btn btn-lg cta-band-button">
+          <a href="/create" className="btn btn-lg cta-band-button">
             Create your wallet
             <Glyph name="arrow" />
-          </Link>
+          </a>
         </div>
       </div>
     </section>

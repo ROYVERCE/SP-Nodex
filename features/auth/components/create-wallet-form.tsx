@@ -187,13 +187,13 @@ export function CreateWalletForm() {
             <input type="checkbox" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
             <span>
               I am 18 or older and accept the{" "}
-              <Link href="/terms" target="_blank" rel="noopener">
+              <a href="/terms" target="_blank" rel="noopener">
                 Terms of Service
-              </Link>{" "}
+              </a>{" "}
               and{" "}
-              <Link href="/privacy" target="_blank" rel="noopener">
+              <a href="/privacy" target="_blank" rel="noopener">
                 Privacy Policy
-              </Link>
+              </a>
               .
             </span>
           </label>
