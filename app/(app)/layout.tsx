@@ -1,6 +1,8 @@
 import { requireWalletPage } from "@/features/auth/server/guard";
 import { AppShell } from "@/features/account/components/app-shell";
+import { AppSurfaceProvider } from "@/components/ui/app-surface";
 import { APP_ORIGIN } from "@/lib/routing";
+import { getSurface } from "@/lib/routing/surface";
 
 export const metadata = {
   metadataBase: new URL(APP_ORIGIN),
@@ -9,6 +11,10 @@ export const metadata = {
 };
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const wallet = await requireWalletPage();
-  return <AppShell displayName={wallet.displayName}>{children}</AppShell>;
+  const [wallet, surface] = await Promise.all([requireWalletPage(), getSurface()]);
+  return (
+    <AppSurfaceProvider surface={surface}>
+      <AppShell displayName={wallet.displayName}>{children}</AppShell>
+    </AppSurfaceProvider>
+  );
 }

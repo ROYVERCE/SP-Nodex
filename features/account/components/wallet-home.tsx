@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
+import { useAppHref } from "@/components/ui/app-surface";
 import { Icon } from "@/components/ui/icon";
 import { WalletIdentity } from "@/features/account/components/wallet-identity";
 import { TransactionRows } from "@/features/transactions/components/transaction-list";
@@ -35,6 +36,7 @@ export function WalletHome({
   now: Date;
 }) {
   const { transactions, delayed } = useTransactions(initial);
+  const appHref = useAppHref();
   const people = recentPeople(transactions);
   const firstName = displayName.split(" ")[0];
 
@@ -55,7 +57,7 @@ export function WalletHome({
           </h1>
         </div>
         <div className="desk-head-actions">
-          <Link href="/app/send" className={buttonClass({ variant: "primary" })}>
+          <Link href={appHref("/send")} className={buttonClass({ variant: "primary" })}>
             <Icon name="send" />
             Send BTC
           </Link>
@@ -77,7 +79,7 @@ export function WalletHome({
                   <li key={person.id}>
                     <Link
                       aria-label={`Send again to ${name}, ${local}`}
-                      href={`/app/send?repeat=${encodeURIComponent(person.id)}`}
+                      href={appHref(`/send?repeat=${encodeURIComponent(person.id)}`)}
                     >
                       <span className="desk-person-avatar" data-tone={avatarTone(person.name)}>
                         {initialsOf(person.name || "M P")}
@@ -98,7 +100,7 @@ export function WalletHome({
         <section className="desk-panel">
           <div className="desk-panel-head">
             <h2>Recent activity</h2>
-            <Link href="/app/activity" className="section-link">
+            <Link href={appHref("/activity")} className="section-link">
               View all
               <Icon name="chev" />
             </Link>
@@ -110,7 +112,7 @@ export function WalletHome({
           <WalletIdentity displayName={displayName} maskedId={maskedId} />
 
           <nav className="desk-links" aria-label="Shortcuts">
-            <Link href="/app/activity">
+            <Link href={appHref("/activity")}>
               <span className="desk-link-icon">
                 <Icon name="receipt" />
               </span>
@@ -120,7 +122,7 @@ export function WalletHome({
               </span>
               <Icon name="chev" className="desk-link-go" />
             </Link>
-            <Link href="/app/settings">
+            <Link href={appHref("/settings")}>
               <span className="desk-link-icon">
                 <Icon name="key" />
               </span>
@@ -130,7 +132,7 @@ export function WalletHome({
               </span>
               <Icon name="chev" className="desk-link-go" />
             </Link>
-            <Link href="/app/help">
+            <Link href={appHref("/help")}>
               <span className="desk-link-icon">
                 <Icon name="help" />
               </span>

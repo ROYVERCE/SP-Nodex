@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AppSurfaceProvider } from "@/components/ui/app-surface";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { Icon } from "@/components/ui/icon";
 import { Logo } from "@/components/ui/logo";
@@ -19,32 +20,34 @@ const points = [
 ];
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  const wallet = await currentWallet();
-  if (wallet) redirect("/app");
   const surface = await getSurface();
+  const wallet = await currentWallet();
+  if (wallet) redirect(surface === "app" ? "/" : "/app");
   const homeHref = surface === "app" ? `${MARKETING_ORIGIN}/` : "/";
 
   return (
-    <div className="auth-shell">
-      <div className="auth-field" aria-hidden="true" />
-      <header className="auth-bar">
-        <a className="brand" href={homeHref} aria-label="SP Nodex home">
-          <Logo />
-          <span>SP Nodex</span>
-        </a>
-        <ThemeToggle />
-      </header>
-      <main id="main" className="auth-main">
-        {children}
-      </main>
-      <ul className="auth-trust">
-        {points.map((point) => (
-          <li key={point.label}>
-            <Icon name={point.icon} />
-            {point.label}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <AppSurfaceProvider surface={surface}>
+      <div className="auth-shell">
+        <div className="auth-field" aria-hidden="true" />
+        <header className="auth-bar">
+          <a className="brand" href={homeHref} aria-label="SP Nodex home">
+            <Logo />
+            <span>SP Nodex</span>
+          </a>
+          <ThemeToggle />
+        </header>
+        <main id="main" className="auth-main">
+          {children}
+        </main>
+        <ul className="auth-trust">
+          {points.map((point) => (
+            <li key={point.label}>
+              <Icon name={point.icon} />
+              {point.label}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </AppSurfaceProvider>
   );
 }

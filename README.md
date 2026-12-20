@@ -149,7 +149,7 @@ The app runs as one Vercel deployment with explicit host routing in `proxy.ts`:
 | ---------------------------- | ------------------------------------------------------------------------ |
 | `www.spnodex.xyz`            | Marketing pages; app/auth paths redirect to `app.spnodex.xyz`.            |
 | `spnodex.xyz`                | Also recognized as marketing; Vercel redirects the apex to `www`.         |
-| `app.spnodex.xyz`            | Wallet/auth pages and `/api/*`; `/` rewrites internally to `/app`.        |
+| `app.spnodex.xyz`            | Wallet/auth pages and `/api/*` at clean paths: `/`, `/send`, `/activity`, `/settings`, `/help`; legacy `/app/*` redirects to them. `/help` here is wallet support (marketing help stays on `www`). |
 | Unknown hosts, `docs.`       | Plain/JSON `404`, no redirect.                                           |
 | Localhost / preview URLs     | Path mode: marketing and `/app` coexist on one host.                     |
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
+import { useAppHref } from "@/components/ui/app-surface";
 import { StatusPill } from "@/components/ui/status-pill";
 import { useTransactions } from "../use-transactions";
 import { avatarTone, formatDateTime, formatName, formatPhone, formatTzs, initialsOf } from "@/lib/format";
@@ -16,6 +17,7 @@ export function TransactionList({ initial }: { initial: Transaction[] }) {
 
 export function TransactionRows({ transactions, delayed }: { transactions: Transaction[]; delayed: boolean }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const appHref = useAppHref();
   const selected = transactions.find((row) => row.id === selectedId) ?? null;
 
   return (
@@ -32,7 +34,7 @@ export function TransactionRows({ transactions, delayed }: { transactions: Trans
               <Icon name="receipt" />
             </span>
             <p>Your payments and receipts will appear here.</p>
-            <Link href="/app/send" className="btn btn-secondary btn-sm">
+            <Link href={appHref("/send")} className="btn btn-secondary btn-sm">
               Send your first payment
             </Link>
           </div>

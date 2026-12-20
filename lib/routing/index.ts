@@ -32,6 +32,17 @@ const MARKETING_PATHS = new Set([
 ]);
 const AUTH_PATHS = new Set(["/login", "/create"]);
 
+/** App pages served at the root of app.spnodex.xyz (local/preview keep /app/*). */
+const APP_CLEAN_PATHS = new Set(["/send", "/activity", "/settings", "/help"]);
+
+/** Map an internal /app route to its public path on the app host. */
+export function appPublicPath(pathname: string): string {
+  const path = normalizePathname(pathname);
+  if (path === "/app") return "/";
+  if (path.startsWith("/app/")) return path.slice(4) || "/";
+  return path;
+}
+
 interface HostEnvironment {
   [key: string]: string | undefined;
   VERCEL_ENV?: string;
@@ -142,21 +153,32 @@ export function decideRoute({
       return {
         action: "redirect",
         surface,
-        url: buildAbsoluteUrl(APP_ORIGIN, pathname, search),
+        url: buildAbsoluteUrl(APP_ORIGIN, appPublicPath(pathname), search),
       };
     }
     return { action: "next", surface };
   }
 
   if (surface === "app") {
-    if (normalizePathname(pathname) === "/") {
-      return { action: "rewrite", surface, pathname: "/app" };
-    }
-    if (isMarketingPagePath(pathname)) {
+    const path = normalizePathname(pathname);
+    if (path === "/app" || path.startsWith("/app/")) {
       return {
         action: "redirect",
         surface,
-        url: buildAbsoluteUrl(MARKETING_ORIGIN, pathname, search),
+        url: buildAbsoluteUrl(APP_ORIGIN, appPublicPath(path), search),
+      };
+    }
+    if (path === "/") {
+      return { action: "rewrite", surface, pathname: "/app" };
+    }
+    if (APP_CLEAN_PATHS.has(path)) {
+      return { action: "rewrite", surface, pathname: `/app${path}` };
+    }
+    if (MARKETING_PATHS.has(path)) {
+      return {
+        action: "redirect",
+        surface,
+        url: buildAbsoluteUrl(MARKETING_ORIGIN, path, search),
       };
     }
     return { action: "next", surface };

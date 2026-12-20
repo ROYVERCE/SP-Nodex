@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { useAppHref, useMarketingHref } from "@/components/ui/app-surface";
 import { Spinner } from "@/components/ui/spinner";
 import { api, errorMessage } from "@/lib/api/client";
 import { WalletCardArt } from "./wallet-card-art";
@@ -12,6 +13,8 @@ import { LegacyWalletBackup } from "./legacy-wallet-backup";
 
 export function LoginForm() {
   const router = useRouter();
+  const appHref = useAppHref();
+  const marketingHref = useMarketingHref();
   const [walletId, setWalletId] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,7 +38,7 @@ export function LoginForm() {
       return;
     }
     setWalletId("");
-    router.push("/app");
+    router.push(appHref("/"));
     router.refresh();
   }
 
@@ -117,7 +120,7 @@ export function LoginForm() {
           <Icon name="info" />
           <span>
             Lost your wallet ID? It cannot be recovered because we only store a hash of it. Create a new wallet or{" "}
-            <a href="/help" className="inline-link">
+            <a href={marketingHref("/help")} className="inline-link">
               get help
             </a>
             .

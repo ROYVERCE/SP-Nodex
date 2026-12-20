@@ -6,6 +6,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { buttonClass } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Icon } from "@/components/ui/icon";
+import { useAppHref } from "@/components/ui/app-surface";
 import { Spinner } from "@/components/ui/spinner";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatCountdown, formatPhone, formatSats, formatTzs } from "@/lib/format";
@@ -48,6 +49,7 @@ export function SendFlow({
   initialPhone?: string;
   initialName?: string;
 } = {}) {
+  const appHref = useAppHref();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [phone, setPhone] = useState(initialPhone);
   const [recipientName, setRecipientName] = useState(initialName);
@@ -594,7 +596,7 @@ export function SendFlow({
             <button type="button" className={buttonClass({ variant: "primary" })} onClick={sendAnother}>
               Send another
             </button>
-            <Link href="/app" className={buttonClass({ variant: "secondary" })}>
+            <Link href={appHref("/")} className={buttonClass({ variant: "secondary" })}>
               Done
             </Link>
           </div>

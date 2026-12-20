@@ -3,7 +3,7 @@ import test from "node:test";
 import { NextRequest } from "next/server";
 import { getRedirectUrl, getRewrittenUrl, isRewrite } from "next/experimental/testing/server";
 import { proxy } from "../proxy";
-import { classifyHost, isAllowedApiOrigin, normalizeHostname } from "../lib/routing";
+import { appPublicPath, classifyHost, isAllowedApiOrigin, normalizeHostname } from "../lib/routing";
 
 const MARKETING = "https://www.spnodex.xyz";
 const MARKETING_APEX = "https://spnodex.xyz";
@@ -63,14 +63,14 @@ test("apex marketing host serves marketing pages and redirects app paths", () =>
 
   const appPath = proxy(new NextRequest(`${MARKETING_APEX}/app/send?to=1`));
   assert.equal(appPath.status, 308);
-  assert.equal(getRedirectUrl(appPath), `${APP}/app/send?to=1`);
+  assert.equal(getRedirectUrl(appPath), `${APP}/send?to=1`);
 });
 
 test("marketing host redirects application and auth paths to the app host", () => {
   const cases: [string, string][] = [
-    ["/app", `${APP}/app`],
-    ["/app/send?to=0745123456&name=Asha", `${APP}/app/send?to=0745123456&name=Asha`],
-    ["/app/activity", `${APP}/app/activity`],
+    ["/app", `${APP}/`],
+    ["/app/send?to=0745123456&name=Asha", `${APP}/send?to=0745123456&name=Asha`],
+    ["/app/activity", `${APP}/activity`],
     ["/login", `${APP}/login`],
     ["/create", `${APP}/create`],
   ];
@@ -93,8 +93,26 @@ test("app host rewrites / to /app internally while preserving the public URL", (
   assert.ok(cspOf(res).includes("nonce-"));
 });
 
-test("app host serves application deep links and auth routes without cross-host redirects", () => {
-  for (const path of ["/app", "/app/send?to=0745123456", "/app/activity", "/app/settings", "/app/help", "/login", "/create"]) {
+test("app host rewrites clean wallet paths to the internal /app routes", () => {
+  const cases: [string, string][] = [
+    ["/send?to=0745123456", `${APP}/app/send?to=0745123456`],
+    ["/activity", `${APP}/app/activity`],
+    ["/settings", `${APP}/app/settings`],
+    ["/help", `${APP}/app/help`],
+  ];
+  for (const [path, expected] of cases) {
+    const res = proxy(new NextRequest(`${APP}${path}`));
+    assert.equal(res.status, 200, path);
+    assert.equal(getRedirectUrl(res), null, path);
+    assert.equal(isRewrite(res), true, path);
+    assert.equal(getRewrittenUrl(res), expected, path);
+    assert.ok(cspOf(res).includes("nonce-"), path);
+    assert.equal(res.headers.get("x-middleware-request-x-spnodex-surface"), "app", path);
+  }
+});
+
+test("app host serves auth routes without cross-host redirects", () => {
+  for (const path of ["/login", "/create"]) {
     const res = proxy(new NextRequest(`${APP}${path}`));
     assert.equal(res.status, 200, path);
     assert.equal(getRedirectUrl(res), null, path);
@@ -104,8 +122,30 @@ test("app host serves application deep links and auth routes without cross-host 
   }
 });
 
+test("app host canonicalizes legacy /app URLs to clean paths", () => {
+  const cases: [string, string][] = [
+    ["/app", `${APP}/`],
+    ["/app/send?to=0745123456", `${APP}/send?to=0745123456`],
+    ["/app/activity", `${APP}/activity`],
+    ["/app/settings", `${APP}/settings`],
+    ["/app/help", `${APP}/help`],
+  ];
+  for (const [path, expected] of cases) {
+    const res = proxy(new NextRequest(`${APP}${path}`));
+    assert.equal(res.status, 308, path);
+    assert.equal(getRedirectUrl(res), expected, path);
+  }
+});
+
+test("appPublicPath maps internal routes to public app paths", () => {
+  assert.equal(appPublicPath("/app"), "/");
+  assert.equal(appPublicPath("/app/"), "/");
+  assert.equal(appPublicPath("/app/send"), "/send");
+  assert.equal(appPublicPath("/send"), "/send");
+});
+
 test("app host redirects marketing pages to the canonical marketing host", () => {
-  for (const path of ["/about", "/learn", "/security", "/help", "/contact", "/terms", "/privacy"]) {
+  for (const path of ["/about", "/learn", "/security", "/contact", "/terms", "/privacy"]) {
     const res = proxy(new NextRequest(`${APP}${path}?ref=wallet`));
     assert.equal(res.status, 308, path);
     assert.equal(getRedirectUrl(res), `${MARKETING}${path}?ref=wallet`, path);
@@ -199,7 +239,7 @@ test("local and preview-style path mode keeps both surfaces reachable", () => {
 test("redirects cannot be turned into protocol-relative open redirects", () => {
   const doubleSlash = proxy(new NextRequest(`${MARKETING}/app//evil.example`));
   assert.equal(doubleSlash.status, 308);
-  assert.equal(getRedirectUrl(doubleSlash), `${APP}/app//evil.example`);
+  assert.equal(getRedirectUrl(doubleSlash), `${APP}//evil.example`);
 
   const protocolRelative = proxy(new NextRequest(`${MARKETING}//evil.example/app`));
   assert.notEqual(getRedirectUrl(protocolRelative), "https://evil.example/app");
@@ -212,7 +252,7 @@ test("routing uses the request Host but ignores spoofed x-forwarded-host", () =>
       headers: { Host: "spnodex.xyz" },
     }),
   );
-  assert.equal(getRedirectUrl(marketingByHost), `${APP}/app/send?to=1`);
+  assert.equal(getRedirectUrl(marketingByHost), `${APP}/send?to=1`);
 
   const appByHost = proxy(
     new NextRequest("https://app.spnodex.xyz/", {
@@ -253,7 +293,7 @@ test("client-supplied nonce and forwarded-host values are ignored for routing an
   const appReq = new NextRequest(`${MARKETING}/app`, {
     headers: { "x-forwarded-host": "app.spnodex.xyz" },
   });
-  assert.equal(getRedirectUrl(proxy(appReq)), `${APP}/app`);
+  assert.equal(getRedirectUrl(proxy(appReq)), `${APP}/`);
 });
 
 test("document CSP preserves strict script nonces and compatible connect/form directives", () => {

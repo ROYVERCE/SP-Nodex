@@ -5,6 +5,7 @@ import type { PaymentStatus } from "@/features/payments/types";
 import { HelpCenter } from "@/features/marketing/components/help-search";
 import { DocCta } from "@/features/marketing/components/page-head";
 import { pageMetadata } from "@/lib/seo";
+import { APP_ORIGIN } from "@/lib/routing";
 
 export const metadata = pageMetadata({
   title: "Help center",
@@ -98,7 +99,7 @@ export default function HelpPage() {
               <h2>Still stuck?</h2>
               <p>
                 Send your support reference, the recipient number, the amount and what the status shows. Logged in?{" "}
-                <a href="/app/help" className="inline-link">
+                <a href={`${APP_ORIGIN}/help`} className="inline-link">
                   Report it from your wallet
                 </a>{" "}
                 and the details are filled in for you.

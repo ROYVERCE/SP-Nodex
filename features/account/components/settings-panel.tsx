@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useTheme } from "@/components/site/use-theme";
 import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { useAppHref, useMarketingHref } from "@/components/ui/app-surface";
 
 export function SettingsPanel({ displayName, maskedId }: { displayName: string; maskedId: string }) {
   const { choice: theme, chooseTheme } = useTheme();
+  const appHref = useAppHref();
+  const marketingHref = useMarketingHref();
 
   return (
     <div className="wallet-stack">
@@ -47,7 +50,7 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
         <h2>Support and legal</h2>
       </div>
       <div className="card wallet-list">
-        <Link href="/app/help" className="wallet-row">
+        <Link href={appHref("/help")} className="wallet-row">
           <span className="wallet-row-icon">
             <Icon name="help" />
           </span>
@@ -57,7 +60,7 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
           </span>
           <Icon name="chev" className="wallet-row-chev" />
         </Link>
-        <a href="/about" className="wallet-row">
+        <a href={marketingHref("/about")} className="wallet-row">
           <span className="wallet-row-icon">
             <Icon name="users" />
           </span>
@@ -67,7 +70,7 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
           </span>
           <Icon name="chev" className="wallet-row-chev" />
         </a>
-        <a href="/terms" className="wallet-row">
+        <a href={marketingHref("/terms")} className="wallet-row">
           <span className="wallet-row-icon">
             <Icon name="file" />
           </span>
@@ -76,7 +79,7 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
           </span>
           <Icon name="chev" className="wallet-row-chev" />
         </a>
-        <a href="/privacy" className="wallet-row">
+        <a href={marketingHref("/privacy")} className="wallet-row">
           <span className="wallet-row-icon">
             <Icon name="lock" />
           </span>
@@ -89,7 +92,7 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
 
       <p className="hint">
         Need to switch wallets? Log out from the menu, then log in with your wallet ID.{" "}
-        <a href="/help" className={buttonClass({ variant: "ghost", size: "sm" })}>
+        <a href={marketingHref("/help")} className={buttonClass({ variant: "ghost", size: "sm" })}>
           Visit Help center
         </a>
       </p>

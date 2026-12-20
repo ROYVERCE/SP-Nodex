@@ -2,7 +2,7 @@
   "name": "SP Nodex | Send Bitcoin. They get M-Pesa.",
   "short_name": "SP Nodex",
   "description": "Send Bitcoin over Lightning and let anyone in Tanzania receive Vodacom M-Pesa in about a minute.",
-  "start_url": "/app",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0a0b0d",

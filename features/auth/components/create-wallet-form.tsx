@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Icon } from "@/components/ui/icon";
+import { useAppHref, useMarketingHref } from "@/components/ui/app-surface";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
@@ -19,6 +20,8 @@ interface CreatedWallet {
 
 export function CreateWalletForm() {
   const router = useRouter();
+  const appHref = useAppHref();
+  const marketingHref = useMarketingHref();
   const toast = useToast();
   const [displayName, setDisplayName] = useState("");
   const [terms, setTerms] = useState(false);
@@ -68,7 +71,7 @@ export function CreateWalletForm() {
   function onEnter() {
     if (!created || !saved) return;
     setCreated(null);
-    router.push("/app");
+    router.push(appHref("/"));
     router.refresh();
   }
 
@@ -187,11 +190,11 @@ export function CreateWalletForm() {
             <input type="checkbox" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
             <span>
               I am 18 or older and accept the{" "}
-              <a href="/terms" target="_blank" rel="noopener">
+              <a href={marketingHref("/terms")} target="_blank" rel="noopener">
                 Terms of Service
               </a>{" "}
               and{" "}
-              <a href="/privacy" target="_blank" rel="noopener">
+              <a href={marketingHref("/privacy")} target="_blank" rel="noopener">
                 Privacy Policy
               </a>
               .
