@@ -10,11 +10,9 @@ export default async function ActivityPage() {
     <div className="wallet-stack">
       <div className="page-intro">
         <h2>Payment history</h2>
-        <p className="muted">
-          Every transfer you create appears here. Pending payments refresh automatically.
-        </p>
+        <p className="muted">Your latest 50 transfers appear here. Pending payments refresh automatically.</p>
       </div>
-      <TransactionList initial={transactions} limit={50} />
+      <TransactionList initial={transactions} />
     </div>
   );
 }

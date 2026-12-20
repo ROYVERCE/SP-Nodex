@@ -48,19 +48,16 @@ export function HelpReport({ displayName, maskedId }: { displayName: string; mas
       <div className="form-head">
         <span className="kicker">Report a problem</span>
         <h2>Tell us what happened</h2>
-        <p className="muted">We open your email app with your masked wallet ID filled in. Never include your full wallet ID.</p>
+        <p className="muted">
+          We open your email app with your masked wallet ID filled in. Never include your full wallet ID.
+        </p>
       </div>
       <form className="form-stack" onSubmit={onSubmit} noValidate>
         <div className="field">
           <label className="label" htmlFor="help-topic">
             What happened?
           </label>
-          <select
-            id="help-topic"
-            className="select"
-            value={topic}
-            onChange={(event) => setTopic(event.target.value)}
-          >
+          <select id="help-topic" className="select" value={topic} onChange={(event) => setTopic(event.target.value)}>
             {TOPICS.map((item) => (
               <option key={item}>{item}</option>
             ))}
@@ -82,6 +79,9 @@ export function HelpReport({ displayName, maskedId }: { displayName: string; mas
         <div className="field">
           <label className="label" htmlFor="help-details">
             Details
+            <span className="field-counter" aria-hidden="true">
+              {details.length}/800
+            </span>
           </label>
           <textarea
             id="help-details"

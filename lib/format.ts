@@ -9,6 +9,7 @@ export function formatSats(amount: number): string {
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return "Pending";
   return new Date(value).toLocaleString("en-GB", {
+    timeZone: "Africa/Dar_es_Salaam",
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -25,7 +26,7 @@ export function formatPhone(value: string): string {
 }
 
 export function formatCountdown(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
+  const total = Math.max(0, Math.ceil(ms / 1000));
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
@@ -39,4 +40,9 @@ export function formatName(name: string): string {
 export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
+}
+
+/** Keep a recipient's avatar consistent between shortcuts and recent activity. */
+export function avatarTone(name: string): number {
+  return Array.from(initialsOf(name)).reduce((tone, letter) => (tone + letter.charCodeAt(0)) % 4, 0);
 }

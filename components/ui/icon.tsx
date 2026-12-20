@@ -1,102 +1,98 @@
 import type { SVGProps } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  CircleHelp,
-  Clock,
-  Command,
-  Copy,
-  Download,
-  Ellipsis,
-  ExternalLink,
-  FileText,
-  Globe,
-  House,
-  KeyRound,
-  Layers,
-  List,
-  ListFilter,
-  Lock,
-  LogOut,
-  Mail,
-  Menu,
-  Moon,
-  Phone,
-  Plus,
-  QrCode,
-  Receipt,
-  Search,
-  Send,
-  Settings,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
-  Sun,
-  TrendingUp,
-  TriangleAlert,
-  User,
-  Users,
-  Wallet,
-  X,
-  Zap,
-  Info,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/ssr/ArrowSquareOut";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { ClockIcon } from "@phosphor-icons/react/dist/ssr/Clock";
+import { ClockCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ClockCounterClockwise";
+import { CommandIcon } from "@phosphor-icons/react/dist/ssr/Command";
+import { CopySimpleIcon } from "@phosphor-icons/react/dist/ssr/CopySimple";
+import { DotsThreeIcon } from "@phosphor-icons/react/dist/ssr/DotsThree";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/ssr/EnvelopeSimple";
+import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
+import { FunnelSimpleIcon } from "@phosphor-icons/react/dist/ssr/FunnelSimple";
+import { GlobeIcon } from "@phosphor-icons/react/dist/ssr/Globe";
+import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
+import { InvoiceIcon } from "@phosphor-icons/react/dist/ssr/Invoice";
+import { KeyIcon } from "@phosphor-icons/react/dist/ssr/Key";
+import { LightningIcon } from "@phosphor-icons/react/dist/ssr/Lightning";
+import { ListIcon } from "@phosphor-icons/react/dist/ssr/List";
+import { LockSimpleIcon } from "@phosphor-icons/react/dist/ssr/LockSimple";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { DeviceMobileIcon } from "@phosphor-icons/react/dist/ssr/DeviceMobile";
+import { MoonIcon } from "@phosphor-icons/react/dist/ssr/Moon";
+import { PhoneIcon } from "@phosphor-icons/react/dist/ssr/Phone";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
+import { ProhibitIcon } from "@phosphor-icons/react/dist/ssr/Prohibit";
+import { QrCodeIcon } from "@phosphor-icons/react/dist/ssr/QrCode";
+import { QuestionIcon } from "@phosphor-icons/react/dist/ssr/Question";
+import { ReceiptIcon } from "@phosphor-icons/react/dist/ssr/Receipt";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import { SignOutIcon } from "@phosphor-icons/react/dist/ssr/SignOut";
+import { SlidersHorizontalIcon } from "@phosphor-icons/react/dist/ssr/SlidersHorizontal";
+import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
+import { SquaresFourIcon } from "@phosphor-icons/react/dist/ssr/SquaresFour";
+import { StackIcon } from "@phosphor-icons/react/dist/ssr/Stack";
+import { SunIcon } from "@phosphor-icons/react/dist/ssr/Sun";
+import { TrendUpIcon } from "@phosphor-icons/react/dist/ssr/TrendUp";
+import { UserIcon } from "@phosphor-icons/react/dist/ssr/User";
+import { UsersIcon } from "@phosphor-icons/react/dist/ssr/Users";
+import { WalletIcon } from "@phosphor-icons/react/dist/ssr/Wallet";
+import { WarningIcon } from "@phosphor-icons/react/dist/ssr/Warning";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 
-/**
- * One icon set: Lucide, drawn on a 24 grid with consistent round caps, at a
- * single stroke weight for the whole product. Names describe what an icon
- * means here (a key is the wallet ID, a receipt is a payout), so swapping a
- * glyph never means touching the screens that use it.
- */
 const icons = {
-  bolt: Zap,
-  send: Send,
-  phone: Smartphone,
-  shield: ShieldCheck,
-  key: KeyRound,
-  copy: Copy,
-  menu: Menu,
-  x: X,
-  plus: Plus,
-  arrow: ArrowRight,
-  arrowUpRight: ArrowUpRight,
-  chev: ChevronRight,
-  chevDown: ChevronDown,
-  clock: Clock,
-  home: House,
-  list: List,
-  lock: Lock,
-  info: Info,
-  mail: Mail,
-  layers: Layers,
-  file: FileText,
-  users: Users,
-  qr: QrCode,
-  alert: TriangleAlert,
-  sun: Sun,
-  moon: Moon,
-  gear: Settings,
-  download: Download,
-  help: CircleHelp,
-  call: Phone,
-  user: User,
-  check: Check,
-  logout: LogOut,
-  receipt: Receipt,
-  external: ExternalLink,
-  search: Search,
-  spark: Sparkles,
-  wallet: Wallet,
-  trend: TrendingUp,
-  filter: ListFilter,
-  command: Command,
-  more: Ellipsis,
-  globe: Globe,
-} satisfies Record<string, LucideIcon>;
+  bolt: LightningIcon,
+  send: ArrowUpRightIcon,
+  phone: DeviceMobileIcon,
+  shield: ShieldCheckIcon,
+  key: KeyIcon,
+  copy: CopySimpleIcon,
+  menu: ListIcon,
+  x: XIcon,
+  plus: PlusIcon,
+  arrow: ArrowRightIcon,
+  arrowUpRight: ArrowUpRightIcon,
+  chev: CaretRightIcon,
+  chevDown: CaretDownIcon,
+  clock: ClockIcon,
+  home: SquaresFourIcon,
+  list: ClockCounterClockwiseIcon,
+  lock: LockSimpleIcon,
+  info: InfoIcon,
+  mail: EnvelopeSimpleIcon,
+  layers: StackIcon,
+  file: FileTextIcon,
+  users: UsersIcon,
+  qr: QrCodeIcon,
+  alert: WarningIcon,
+  sun: SunIcon,
+  moon: MoonIcon,
+  gear: SlidersHorizontalIcon,
+  download: DownloadSimpleIcon,
+  help: QuestionIcon,
+  call: PhoneIcon,
+  user: UserIcon,
+  check: CheckIcon,
+  logout: SignOutIcon,
+  receipt: ReceiptIcon,
+  external: ArrowSquareOutIcon,
+  search: MagnifyingGlassIcon,
+  spark: SparkleIcon,
+  wallet: WalletIcon,
+  trend: TrendUpIcon,
+  filter: FunnelSimpleIcon,
+  command: CommandIcon,
+  more: DotsThreeIcon,
+  globe: GlobeIcon,
+  invoice: InvoiceIcon,
+  delivered: CheckCircleIcon,
+  zero: ProhibitIcon,
+};
 
 export type IconName = keyof typeof icons;
 
@@ -104,17 +100,15 @@ interface IconProps extends Omit<SVGProps<SVGSVGElement>, "ref"> {
   name: IconName;
 }
 
-export function Icon({ name, className, strokeWidth, ...rest }: IconProps) {
-  const Glyph = icons[name];
+export function Icon({ name, className = "", ...props }: IconProps) {
+  const Symbol = icons[name];
   return (
-    <Glyph
-      className={className ? `icon ${className}` : "icon"}
-      strokeWidth={strokeWidth ?? 1.75}
-      // The bolt is Lightning's mark, so it is solid like the logo.
-      fill={name === "bolt" ? "currentColor" : "none"}
+    <Symbol
+      className={`icon ${className}`}
+      weight={name === "bolt" ? "fill" : "duotone"}
       aria-hidden="true"
       focusable="false"
-      {...(rest as Record<string, unknown>)}
+      {...props}
     />
   );
 }

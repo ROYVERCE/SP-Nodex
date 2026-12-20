@@ -19,6 +19,7 @@ const drawerPrimary: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/about", label: "About us", icon: "users" },
   { href: "/help", label: "Help center", icon: "help" },
+  { href: "/learn", label: "How it works", icon: "layers" },
   { href: "/contact", label: "Contact", icon: "mail" },
 ];
 
@@ -130,7 +131,13 @@ export function SiteNav() {
               <Logo />
               <span>SP Nodex</span>
             </Link>
-            <button ref={closeRef} type="button" className="icon-btn" aria-label="Close menu" onClick={() => setOpen(false)}>
+            <button
+              ref={closeRef}
+              type="button"
+              className="icon-btn"
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+            >
               <Icon name="x" />
             </button>
           </div>

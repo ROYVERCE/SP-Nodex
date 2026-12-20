@@ -1,4 +1,7 @@
-export type PaymentStatus = "pending_payment" | "paid_processing" | "delivered" | "expired" | "failed";
+import type { PaymentStatus } from "../types";
+import { TERMINAL } from "../status";
+export type { PaymentStatus } from "../types";
+export { TERMINAL };
 
 export interface PaymentSnapshot {
   id: string;
@@ -24,7 +27,6 @@ interface PaymentStore<Row extends PaymentSnapshot> {
   now(): number;
 }
 
-export const TERMINAL = new Set<PaymentStatus>(["delivered", "expired", "failed"]);
 const POLL_MIN_MS = 4_000;
 
 export class InvalidVerificationError extends Error {

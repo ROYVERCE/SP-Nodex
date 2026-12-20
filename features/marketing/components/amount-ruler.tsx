@@ -3,10 +3,8 @@
 import { useEffect, useState } from "react";
 import { Rolling } from "@/features/marketing/components/rolling-number";
 
-const MIN = 2500;
-const MAX = 100000;
-const RATE_MSAT_PER_TZS = 626;
-const FEE_RATE = 0.022;
+import { MIN_TZS as MIN, MAX_TZS as MAX } from "@/features/payments/rules";
+import { exampleSats as satsFor } from "../example";
 const HOLD_MS = 2800;
 
 /** What a transfer of each size is typically for. Illustrations, not data. */
@@ -24,8 +22,6 @@ const MARKS = [2500, 5000, 10000, 25000, 50000, 100000];
 const at = (tzs: number) => Math.log(tzs / MIN) / Math.log(MAX / MIN);
 const n = (value: number) => value.toLocaleString("en-US");
 const short = (value: number) => (value >= 1000 ? `${value / 1000}k` : String(value));
-const satsFor = (tzs: number) => Math.ceil((tzs * RATE_MSAT_PER_TZS * (1 + FEE_RATE)) / 1000);
-
 const TICKS = Array.from({ length: 61 }, (_, i) => i / 60);
 
 /**
