@@ -1,20 +1,59 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import { isIP } from "node:net";
 import { NextResponse } from "next/server";
+import { db } from "@/lib/database/client";
 
-const buckets = new Map<string, number[]>();
-
-/** In-memory sliding window. Per server instance only: swap for Redis/Upstash on multi-instance hosting. */
-export function allow(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  const hits = (buckets.get(key) ?? []).filter((t) => now - t < windowMs);
-  if (hits.length >= limit) { buckets.set(key, hits); return false; }
-  hits.push(now);
-  buckets.set(key, hits);
-  return true;
+interface RateLimit {
+  bucket: string;
+  limit: number;
 }
 
-export function clientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+/** A shared rolling one-minute budget. An unavailable store must not open the gate. */
+export async function consumeRateLimits(limits: readonly RateLimit[]): Promise<boolean> {
+  const { data, error } = await db().rpc("consume_rate_limits", {
+    p_buckets: limits.map(({ bucket }) => bucket),
+    p_limits: limits.map(({ limit }) => limit),
+  }).abortSignal(AbortSignal.timeout(3000));
+  if (error || typeof data !== "boolean") throw new Error("Rate-limit store unavailable");
+  return data;
+}
+
+function trustedIpBucket(req: Request): string | null {
+  // Configure only for a header that trusted ingress strips and overwrites.
+  // Never use a client-supplied forwarding chain or infer a trusted proxy.
+  const header = process.env.TRUSTED_CLIENT_IP_HEADER?.trim();
+  if (!header || !/^[a-z0-9!#$%&'*+.^_`|~-]+$/i.test(header)) return null;
+  const raw = req.headers.get(header)?.trim();
+  if (!raw) return null;
+  const family = isIP(raw);
+  if (!family || raw.includes("%")) return null;
+  const ip = family === 6 ? new URL(`http://[${raw}]`).hostname : raw;
+  return createHash("sha256").update(ip).digest("hex");
+}
+
+type RateLimitOptions =
+  | { ipLimit: number; walletId?: never; walletLimit?: never }
+  | { ipLimit: number; walletId: string; walletLimit: number };
+
+export async function enforceRateLimit(req: Request, action: string, options: RateLimitOptions) {
+  const ip = trustedIpBucket(req);
+  const limits: RateLimit[] = [];
+  if (options.walletId !== undefined) {
+    limits.push({ bucket: `${action}:wallet:${options.walletId}`, limit: options.walletLimit });
+  }
+  if (ip || options.walletId === undefined) {
+    limits.push({ bucket: `${action}:ip:${ip ?? "unknown"}`, limit: options.ipLimit });
+  }
+  try {
+    if (await consumeRateLimits(limits)) return null;
+    const response = fail(429, "rate_limited", "Too many requests. Please try again shortly.");
+    response.headers.set("Retry-After", "60");
+    return response;
+  } catch {
+    console.error("[rate-limit] store unavailable", action);
+    return fail(503, "rate_limit_unavailable", "Temporarily unavailable. Please try again shortly.");
+  }
 }
 
 export function ok(data: unknown, status = 200) {

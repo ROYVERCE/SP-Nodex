@@ -16,9 +16,25 @@ assert.throws(() => invoiceIdFromVerifyUrl("https://evil.example/.well-known/lnu
 
 async function testInvoiceRequest() {
   const originalFetch = globalThis.fetch;
+  const originalUrl = process.env.SUPABASE_URL;
+  const originalKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  process.env.SUPABASE_URL = "https://supabase.example.test";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-key";
   const requestedUrls: string[] = [];
-  globalThis.fetch = (async (input: string | URL | Request) => {
+  const activity: string[] = [];
+  let budget: boolean | "unavailable" = true;
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
+    if (url.origin === "https://supabase.example.test") {
+      assert.equal(url.pathname, "/rest/v1/rpc/consume_rate_limits");
+      assert.deepEqual(JSON.parse(String(init?.body)), { p_buckets: ["chapsmart:global"], p_limits: [25] });
+      activity.push("budget");
+      return budget === "unavailable"
+        ? Response.json({ message: "store unavailable" }, { status: 503 })
+        : Response.json(budget);
+    }
+    assert.equal(url.origin, "https://chapsmart.com");
+    activity.push("provider");
     requestedUrls.push(url.toString());
     const body = !url.searchParams.has("amount")
       ? {
@@ -45,8 +61,19 @@ async function testInvoiceRequest() {
     assert.equal(url.searchParams.get("amount"), "7000");
     assert.equal(url.searchParams.get("currency"), "TZS");
     assert.equal(result.pr, "lnbc100n1providerinvoice");
+    assert.deepEqual(activity, ["budget", "provider", "budget", "provider"]);
+
+    budget = false;
+    await assert.rejects(getMetadata("255741234567"), { message: "Provider busy, retry shortly" });
+    budget = "unavailable";
+    await assert.rejects(getMetadata("255741234567"), { message: "Provider budget unavailable" });
+    assert.deepEqual(activity, ["budget", "provider", "budget", "provider", "budget", "budget"]);
   } finally {
     globalThis.fetch = originalFetch;
+    if (originalUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = originalUrl;
+    if (originalKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = originalKey;
   }
 }
 

@@ -51,7 +51,7 @@ cp .env.example .env.local
 #    then fill in the three values described below
 
 # 3. Create the database tables
-#    Supabase dashboard → SQL editor → paste and run supabase/migrations/001_init.sql
+#    Supabase dashboard → SQL editor → run the SQL files in supabase/migrations/ in order
 
 # 4. Run
 npm run dev
@@ -67,6 +67,7 @@ gives you, and you are in.
 | `SUPABASE_URL`              | yes      | Supabase → Project Settings → API → Project URL                            |
 | `SUPABASE_SERVICE_ROLE_KEY` | yes      | Supabase → Project Settings → API → `service_role` key (server only)       |
 | `WALLET_PEPPER`             | yes      | Any long random secret: `openssl rand -hex 32`. Never change it once live. |
+| `TRUSTED_CLIENT_IP_HEADER` | no       | See the trusted ingress requirements below.                              |
 | `CHAPSMART_BASE_URL`        | no       | Defaults to `https://chapsmart.com/.well-known/lnurlp`                     |
 
 `WALLET_PEPPER` is mixed into every wallet ID hash. If it changes, every existing wallet ID
@@ -80,7 +81,7 @@ stops working. Keep `.env.local` out of git; only `.env.example` is committed.
 | `npm run build`     | Production build                               |
 | `npm start`         | Serve the production build                     |
 | `npm run typecheck` | TypeScript check, no output files              |
-| `npm run test`      | Tests for the ChapSmart integration            |
+| `npm run test`      | Payment, rate-limit, and ChapSmart tests            |
 
 ---
 
@@ -105,7 +106,7 @@ features/
   marketing/         Landing page pieces: hero phone, route strip, converter, help search
 lib/                 API client, formatting, validation, rate limits, Supabase, SEO
 supabase/migrations/ Database schema
-tests/               ChapSmart tests
+tests/               Payment and security regression tests
 ```
 
 Server components load data; client components handle forms, polling and motion. Database
@@ -135,20 +136,32 @@ All routes live under `/api` and return JSON.
 ## Security notes
 
 - **The wallet ID is the only credential.** It is shown once at creation, stored only as a
-  keyed hash, and cannot be recovered. The full ID lives in the tab's `sessionStorage` so it
-  can be copied or downloaded; everywhere else it is masked as `BTC-••••••••••••1234`.
+  keyed hash on the server, and cannot be recovered. Copy it to a password manager at
+  creation. The app does not write the full ID to browser storage or include it in support
+  emails. A legacy saved ID can be backed up and removed from the current tab.
 - **Non-custodial.** You pay the provider's invoice from your own wallet. SP Nodex never holds
   Bitcoin.
 - **Sessions** are random tokens stored hashed, in an `HttpOnly`, `SameSite=Strict` cookie,
   expiring after 7 days.
-- **Rate limits** protect every route, and outgoing calls to ChapSmart stay under 25 a minute
-  (the provider allows 30 per IP).
+- **Rate limits** use a shared Supabase budget across app instances, including a shared
+  25-per-minute ChapSmart budget. Requests that depend on that budget fail closed if the
+  store is unavailable.
+- **Invoice requests** reserve the wallet's key and exact request details before calling
+  ChapSmart. A request with an uncertain outcome is not sent again under the same key.
+- **Browser scripts** use a per-request content security policy nonce. Pages render
+  dynamically; do not cache or reuse HTML documents across requests.
 
-### Before handling real money
+### Upgrading an existing deployment
 
-- Rate limits are in memory. Move them to Redis or Upstash if you run more than one instance.
-- Consider an optional PIN on top of the wallet ID.
-- Confirm your server IP and expected volume with ChapSmart, and test with small amounts.
+- Apply new Supabase migrations in order before deploying the app. Avoid running old and
+  new invoice-generation code side by side during rollout.
+- Set `TRUSTED_CLIENT_IP_HEADER` only if your ingress strips client-provided values and
+  overwrites that header with a single client IP on every request. Prevent clients from
+  reaching the app directly past that ingress. Without a trusted IP, public login and wallet
+  creation use a shared fallback bucket; signed-in routes still limit per wallet.
+- Review historical payments marked expired if you have reports of stuck payouts. This
+  change does not rewrite historical records. Verify payout reconciliation in staging before
+  handling real money.
 
 ---
 

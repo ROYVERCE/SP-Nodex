@@ -7,7 +7,8 @@ import {
 } from "@/features/payments/server/chapsmart";
 import { db } from "@/lib/database/client";
 import { paymentResponse } from "@/features/payments/server/response";
-import { allow, clientIp, fail, ok } from "@/lib/security";
+import { enforceRateLimit, fail, ok } from "@/lib/security";
+import { reserveInvoice } from "@/features/payments/server/invoice-reservation";
 import { isVodacomMpesa, normalizeTzPhone, quoteSchema, idempotencyKeySchema, maskPhone } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -16,9 +17,10 @@ export async function POST(req: Request) {
   try {
     const wallet = await currentWallet();
     if (!wallet) return fail(401, "unauthenticated", "Sign in required.");
-    if (!allow(`payments:generate:${clientIp(req)}`, 5, 60_000)) {
-      return fail(429, "rate_limited", "Too many invoice requests. Please try again shortly.");
-    }
+    const limited = await enforceRateLimit(req, "payments:generate", {
+      walletId: wallet.id, walletLimit: 5, ipLimit: 20,
+    });
+    if (limited) return limited;
 
     const key = idempotencyKeySchema.safeParse(req.headers.get("Idempotency-Key") ?? "");
     if (!key.success) return fail(400, "invalid_idempotency_key", "A valid Idempotency-Key header is required.");
@@ -40,25 +42,47 @@ export async function POST(req: Request) {
       return fail(400, "unsupported_number", "Only Vodacom M-Pesa numbers are supported.");
     }
 
-    const { data: existing, error: existingError } = await db()
-      .from("payment_requests")
-      .select("*")
-      .eq("wallet_id", wallet.id)
-      .eq("idempotency_key", key.data)
-      .maybeSingle();
-    if (existingError) throw existingError;
-    if (existing) {
-      if (existing.amount_tzs !== parsed.data.amountTzs ||
-        existing.phone_masked !== maskPhone(phone)) {
-        return fail(409, "idempotency_conflict", "This invoice request key was already used for different details.");
-      }
-      return ok(paymentResponse(existing));
+    const supabase = db();
+    const reservation = await reserveInvoice({
+      walletId: wallet.id, key: key.data, phone,
+      amountTzs: parsed.data.amountTzs, recipientName: parsed.data.recipientName,
+    }, {
+      async reserve(walletId, idempotencyKey, fingerprint) {
+        const { error } = await supabase.from("invoice_request_reservations").insert({
+          wallet_id: walletId, idempotency_key: idempotencyKey, request_fingerprint: fingerprint,
+        });
+        if (error?.code === "23505") return false;
+        if (error) throw error;
+        return true;
+      },
+      async fingerprint(walletId, idempotencyKey) {
+        const { data, error } = await supabase.from("invoice_request_reservations")
+          .select("request_fingerprint")
+          .eq("wallet_id", walletId).eq("idempotency_key", idempotencyKey).maybeSingle();
+        if (error) throw error;
+        return data?.request_fingerprint ?? null;
+      },
+      async payment(walletId, idempotencyKey) {
+        const { data, error } = await supabase.from("payment_requests").select("*")
+          .eq("wallet_id", walletId).eq("idempotency_key", idempotencyKey).maybeSingle();
+        if (error) throw error;
+        return data;
+      },
+    });
+    if (reservation.kind === "conflict") {
+      return fail(409, "idempotency_conflict", "This invoice request key cannot be reused. Edit to get a fresh quote.");
+    }
+    if (reservation.kind === "existing") return ok(paymentResponse(reservation.payment));
+    if (reservation.kind === "pending") {
+      // Never start another provider call for the same key after an ambiguous
+      // response or database failure. The first call may already have succeeded.
+      return fail(409, "invoice_pending", "No invoice is available for this request yet. Wait a moment and retry. If the original attempt failed, edit to get a fresh quote.");
     }
 
     const providerInvoice = await requestInvoice(phone, parsed.data.amountTzs);
     const invoiceId = invoiceIdFromVerifyUrl(providerInvoice.verify);
     const invoice = readInvoice(providerInvoice.pr);
-    if (invoice.expiresAt.getTime() <= Date.now()) {
+    if (!Number.isFinite(invoice.expiresAt.getTime()) || invoice.expiresAt.getTime() <= Date.now()) {
       throw new ProviderError("Provider returned an expired invoice", "unavailable");
     }
 
@@ -77,19 +101,7 @@ export async function POST(req: Request) {
       .select("*")
       .single();
 
-    if (error) {
-      if (error.code === "23505") {
-        const { data: duplicate, error: duplicateError } = await db()
-          .from("payment_requests")
-          .select("*")
-          .eq("wallet_id", wallet.id)
-          .eq("idempotency_key", key.data)
-          .maybeSingle();
-        if (duplicateError) throw duplicateError;
-        if (duplicate) return ok(paymentResponse(duplicate));
-      }
-      throw error;
-    }
+    if (error) throw error;
     if (!data) throw new Error("Invoice creation returned no record");
 
     return ok(paymentResponse(data), 201);

@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { api, errorMessage } from "@/lib/api/client";
 import { WalletCardArt } from "./wallet-card-art";
-import { rememberWalletId } from "./wallet-id-storage";
+import { LegacyWalletBackup } from "./legacy-wallet-backup";
 
 export function LoginForm() {
   const router = useRouter();
@@ -34,7 +34,7 @@ export function LoginForm() {
       setError(errorMessage(result, "Wallet ID not recognized."));
       return;
     }
-    rememberWalletId(value);
+    setWalletId("");
     router.push("/app");
     router.refresh();
   }
@@ -116,6 +116,7 @@ export function LoginForm() {
           .
         </span>
       </div>
+      <LegacyWalletBackup />
     </div>
     </div>
   );
