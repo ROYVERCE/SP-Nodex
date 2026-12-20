@@ -1,5 +1,6 @@
 import { Icon } from "@/components/ui/icon";
 import { DocCta, PageHead } from "@/features/marketing/components/page-head";
+import { BridgeVisual } from "@/features/marketing/components/visuals/bridge";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -10,16 +11,29 @@ export const metadata = pageMetadata({
 });
 
 const values = [
-  { icon: "receipt" as const, title: "Clear pricing", body: "The fee and amount are shown before you pay, never after." },
-  { icon: "key" as const, title: "Your keys, your Bitcoin", body: "SP Nodex is non-custodial. You pay from your own wallet." },
-  { icon: "lock" as const, title: "Privacy by default", body: "No email and no password. We collect only what a payment needs." },
+  {
+    icon: "receipt" as const,
+    title: "Clear pricing",
+    body: "The fee and amount are shown before you pay, never after.",
+  },
+  {
+    icon: "key" as const,
+    title: "Your keys, your Bitcoin",
+    body: "SP Nodex is non-custodial. You pay from your own wallet.",
+  },
+  {
+    icon: "lock" as const,
+    title: "Privacy by default",
+    body: "No email and no password. We collect only what a payment needs.",
+  },
   { icon: "phone" as const, title: "Simple tools", body: "A phone number and an amount are enough to start." },
 ];
 
 export default function AboutPage() {
   return (
-    <>
+    <div className="home inner inner-about">
       <PageHead
+        visual={<BridgeVisual />}
         kicker="About us"
         title="A simple way to spend Bitcoin in Tanzania"
         lead="SP Nodex connects the Lightning Network to M-Pesa, so Bitcoin can be used for the things people actually pay for every day."
@@ -107,6 +121,6 @@ export default function AboutPage() {
       </section>
 
       <DocCta />
-    </>
+    </div>
   );
 }

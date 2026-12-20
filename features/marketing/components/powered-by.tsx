@@ -19,22 +19,29 @@ export function PoweredBy() {
         <p className="route-label" id="route-label">
           Every payment runs on
         </p>
-        <ol className="route-stops">
-          {route.map((stop, index) => (
-            <li key={stop.name} className="route-stop" style={{ ["--i" as string]: index }}>
-              <span className="route-glyph">
-                <PartnerGlyph name={stop.name} />
-              </span>
-              <strong>{stop.label}</strong>
-              <small>{stop.role}</small>
-              {index < route.length - 1 ? (
-                <span className="route-hop" aria-hidden="true">
-                  <i />
+        <div className="route-track">
+          {/* The payment itself, riding the route: sats until ChapSmart, Shillings after. */}
+          <span className="route-token" aria-hidden="true">
+            <b>6,398 sats</b>
+            <b>10,000 TZS</b>
+          </span>
+          <ol className="route-stops">
+            {route.map((stop, index) => (
+              <li key={stop.name} className="route-stop" style={{ ["--i" as string]: index }}>
+                <span className="route-glyph">
+                  <PartnerGlyph name={stop.name} />
                 </span>
-              ) : null}
-            </li>
-          ))}
-        </ol>
+                <strong>{stop.label}</strong>
+                <small>{stop.role}</small>
+                {index < route.length - 1 ? (
+                  <span className="route-hop" aria-hidden="true">
+                    <i />
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

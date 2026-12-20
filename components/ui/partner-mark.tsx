@@ -49,22 +49,16 @@ export function PartnerMark({ name }: { name: PartnerName }) {
   }
 
   if (name === "mpesa") {
+    // Vodacom's speech mark: the payout lands on Vodacom M-Pesa.
+    // eslint-disable-next-line @next/next/no-img-element
     return (
-      <svg className="partner-wordmark" viewBox="0 0 92 24" role="img" aria-label="M-Pesa">
-        <rect width="92" height="24" rx="4" fill="#e60000" />
-        <text
-          x="46"
-          y="16.6"
-          textAnchor="middle"
-          fill="#fff"
-          fontFamily="var(--font-sans), system-ui, sans-serif"
-          fontSize="12"
-          fontWeight="700"
-          letterSpacing="0.6"
-        >
-          M-PESA
-        </text>
-      </svg>
+      <img
+        className="partner-mark partner-voda"
+        src="/brands/vodacom.png"
+        alt="Vodacom M-Pesa"
+        width={24}
+        height={24}
+      />
     );
   }
 
@@ -91,10 +85,7 @@ export function PartnerMark({ name }: { name: PartnerName }) {
   return (
     <svg className="partner-wordmark" viewBox="0 0 108 24" role="img" aria-label="ChapSmart">
       <rect x="1" y="3" width="18" height="18" rx="5" fill="#0f9d58" />
-      <path
-        fill="#fff"
-        d="M13.4 7.6 8.2 13.9h2.6l-.6 3.6 4.7-5.9h-2.6l1.1-4Z"
-      />
+      <path fill="#fff" d="M13.4 7.6 8.2 13.9h2.6l-.6 3.6 4.7-5.9h-2.6l1.1-4Z" />
       <text
         x="25"
         y="16.4"

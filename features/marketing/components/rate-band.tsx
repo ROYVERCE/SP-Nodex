@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icon";
+import { Rolling } from "@/features/marketing/components/rolling-number";
 
 const RATE_MSAT_PER_TZS = 626;
 const FEE_RATE = 0.022;
@@ -10,30 +11,6 @@ const HOLD_MS = 3200;
 
 const satsFor = (tzs: number) => Math.ceil((tzs * RATE_MSAT_PER_TZS * (1 + FEE_RATE)) / 1000);
 const n = (value: number) => value.toLocaleString("en-US");
-
-/** Counts from the last value to the next, so the change reads as arithmetic. */
-function useTween(target: number, ms = 620) {
-  const [value, setValue] = useState(target);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(target);
-      return;
-    }
-    let raf = 0;
-    const from = value;
-    const start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / ms);
-      const eased = 1 - Math.pow(1 - t, 4);
-      setValue(Math.round(from + (target - from) * eased));
-      if (t < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target]);
-  return value;
-}
 
 /**
  * The whole product in one line: what you pay in sats, what they receive in
@@ -51,8 +28,7 @@ export function RateBand() {
   }, [index, picked]);
 
   const tzs = AMOUNTS[index];
-  const shownTzs = useTween(tzs);
-  const shownSats = useTween(satsFor(tzs));
+  const sats = satsFor(tzs);
 
   return (
     <section className="convert" aria-label="What a payment converts to">
@@ -62,7 +38,8 @@ export function RateBand() {
             <div className="convert-side">
               <p className="convert-label">You pay over Lightning</p>
               <p className="convert-value">
-                {n(shownSats)}
+                <Rolling value={sats} />
+                <b className="sr-only">{n(sats)}</b>
                 <span>sats</span>
               </p>
             </div>
@@ -74,7 +51,8 @@ export function RateBand() {
             <div className="convert-side convert-side-end">
               <p className="convert-label">They receive in M-Pesa</p>
               <p className="convert-value convert-value-out" aria-live="polite">
-                {n(shownTzs)}
+                <Rolling value={tzs} />
+                <b className="sr-only">{n(tzs)}</b>
                 <span>TZS</span>
               </p>
             </div>

@@ -8,8 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Help center",
-  description:
-    "Fix payment problems, find out what a status means and contact SP Nodex support.",
+  description: "Fix payment problems, find out what a status means and contact SP Nodex support.",
   path: "/help",
 });
 
@@ -51,7 +50,7 @@ const statuses: { status: PaymentStatus; meaning: string }[] = [
 
 export default function HelpPage() {
   return (
-    <>
+    <div className="home inner inner-help">
       <HelpCenter
         items={problems}
         lead="Search the common problems, or pick a topic. If it is about a payment, keep its support reference handy."
@@ -139,6 +138,6 @@ export default function HelpPage() {
       </section>
 
       <DocCta />
-    </>
+    </div>
   );
 }
