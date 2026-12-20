@@ -1,25 +1,47 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { CookieNotice } from "@/components/site/cookie-notice";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteNav } from "@/components/site/site-nav";
 import { buttonClass } from "@/components/ui/button";
-import { Logo } from "@/components/ui/logo";
+import { Glyph } from "@/components/ui/glyph";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  description:
+    "The page you followed does not exist. Your SP Nodex wallet, balance and any payment in flight are unaffected.",
+};
 
 export default function NotFound() {
   return (
-    <main id="main" className="not-found">
-      <Link href="/" className="brand" aria-label="SP Nodex home">
-        <Logo />
-        <span>SP Nodex</span>
-      </Link>
-      <p className="kicker">404 / Lost in the mempool</p>
-      <h1>This page never settled.</h1>
-      <p className="lead">The address you followed does not exist. Your wallet and payments are unaffected.</p>
-      <div className="not-found-actions">
-        <Link href="/" className={buttonClass({ variant: "primary" })}>
-          Back home
-        </Link>
-        <Link href="/help" className={buttonClass({ variant: "secondary" })}>
-          Visit Help center
-        </Link>
-      </div>
-    </main>
+    <div className="site-shell">
+      <SiteNav />
+      <main id="main" className="site-main">
+        <section className="notfound">
+          <div className="wrap">
+            <p className="notfound-code" aria-hidden="true">
+              4
+              <span className="notfound-zero">
+                <Glyph name="bolt" />
+              </span>
+              4
+            </p>
+            <h1>This page never settled.</h1>
+            <p className="lead">The link is broken or the page moved. Your wallet and payments are unaffected.</p>
+            <div className="notfound-actions">
+              <Link href="/" className={buttonClass({ variant: "primary", size: "lg" })}>
+                Back home
+                <Glyph name="arrow" />
+              </Link>
+              <Link href="/help" className={buttonClass({ variant: "secondary", size: "lg" })}>
+                Visit Help center
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+      <CookieNotice />
+    </div>
   );
 }
