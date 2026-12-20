@@ -1,43 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useTheme } from "@/components/site/use-theme";
 import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 
-type ThemeChoice = "light" | "dark" | "system";
-
-function applyTheme(choice: ThemeChoice) {
-  const resolved =
-    choice === "light" || choice === "dark"
-      ? choice
-      : window.matchMedia("(prefers-color-scheme: light)").matches
-        ? "light"
-        : "dark";
-  document.documentElement.dataset.theme = resolved;
-  try {
-    localStorage.setItem("spnodex-theme", choice);
-  } catch {
-    /* storage unavailable */
-  }
-}
-
 export function SettingsPanel({ displayName, maskedId }: { displayName: string; maskedId: string }) {
-  const [theme, setTheme] = useState<ThemeChoice>("system");
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("spnodex-theme");
-      if (stored === "light" || stored === "dark" || stored === "system") setTheme(stored);
-    } catch {
-      /* storage unavailable */
-    }
-  }, []);
-
-  function chooseTheme(choice: ThemeChoice) {
-    setTheme(choice);
-    applyTheme(choice);
-  }
+  const { choice: theme, chooseTheme } = useTheme();
 
   return (
     <div className="wallet-stack">
@@ -57,12 +26,7 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
       <div className="card card-compact">
         <div className="segmented" role="group" aria-label="Theme">
           {(["light", "dark", "system"] as const).map((choice) => (
-            <button
-              key={choice}
-              type="button"
-              aria-pressed={theme === choice}
-              onClick={() => chooseTheme(choice)}
-            >
+            <button key={choice} type="button" aria-pressed={theme === choice} onClick={() => chooseTheme(choice)}>
               {choice.charAt(0).toUpperCase() + choice.slice(1)}
             </button>
           ))}
@@ -74,8 +38,8 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
       </div>
       <div className="card card-compact">
         <p className="muted">
-          For your security, the full wallet ID is only shown when the wallet is created.
-          Keep your saved backup somewhere private. Support cannot retrieve the ID for you.
+          For your security, the full wallet ID is only shown when the wallet is created. Keep your saved backup
+          somewhere private. Support cannot retrieve the ID for you.
         </p>
       </div>
 

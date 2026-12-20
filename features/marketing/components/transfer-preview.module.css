@@ -1,0 +1,213 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 36px 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.waves {
+  position: absolute;
+  width: 185%;
+  max-width: none;
+  height: auto;
+  z-index: -1;
+  stroke: var(--accent);
+  stroke-width: 0.8;
+  opacity: 0.78;
+  mask-image: linear-gradient(90deg, transparent 4%, black 24%, black 90%, transparent);
+  pointer-events: none;
+}
+.unit {
+  width: min(100%, 420px);
+  min-width: 0;
+  border: 1px solid #686868;
+  padding: 0 clamp(14px, 2vw, 22px);
+  background: linear-gradient(125deg, #424245, #242426 40%, #1b1b1d 76%, #313133);
+  box-shadow:
+    inset 0 1px 1px #ffffff50,
+    0 3px 0 #131315,
+    0 5px 0 #353535,
+    0 28px 45px -18px #0009;
+  color: #e7e7e8;
+  border-radius: 32px;
+  font-size: 14px;
+}
+.top,
+.row,
+.result,
+.scale,
+.top span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.top {
+  padding: 20px 6px 18px;
+  font-weight: 540;
+}
+.top span {
+  gap: 8px;
+}
+.top svg {
+  color: #ffd243;
+}
+.top i {
+  width: 46px;
+  height: 12px;
+  background: repeating-linear-gradient(100deg, #0f0f10 0 2px, #ffffff20 3px, transparent 4px 6px);
+}
+.glass {
+  padding: clamp(16px, 2vw, 25px);
+  background: linear-gradient(135deg, #1c1c1d, #101011 50%);
+  border-radius: 18px;
+  box-shadow:
+    0 1px 1px #ffffff45,
+    inset 0 2px 7px #000d;
+  color: #bfbfbf;
+}
+.row span {
+  font-weight: 550;
+  color: #eee;
+}
+.amount {
+  font:
+    550 clamp(2rem, 4.3vw, 3.6rem)/1.25 var(--font-mono),
+    monospace;
+  color: #ffcf29;
+  letter-spacing: -0.06em;
+  margin: 10px 0 8px;
+  white-space: nowrap;
+}
+.amount span {
+  font-size: 0.39em;
+  letter-spacing: 0;
+}
+.track {
+  position: relative;
+  background: repeating-linear-gradient(to right, #fff4 0 1px, transparent 1px 2.5%) center / 100% 14px no-repeat;
+}
+.track::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0;
+  background: linear-gradient(to right, #ffc700 var(--position), #575759 var(--position));
+}
+.track input {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 44px;
+  cursor: ew-resize;
+  background: transparent;
+  margin: 0;
+  accent-color: #ffc700;
+}
+.track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 23px;
+  height: 33px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #ffdc51, #ffc20b);
+  box-shadow:
+    inset 0 1px #fff9,
+    0 2px 6px #0009;
+  border: 1px solid #e7ae00;
+}
+.track input::-moz-range-thumb {
+  width: 22px;
+  height: 32px;
+  border: 0;
+  border-radius: 7px;
+  background: #ffc700;
+}
+.scale {
+  font: 12px var(--font-mono);
+  color: #aaa;
+}
+.result {
+  border-top: 1px solid #ffffff21;
+  margin-top: 23px;
+  padding-top: 17px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.result output {
+  color: #fafafa;
+  font: 500 clamp(16px, 2vw, 21px) var(--font-mono);
+  letter-spacing: -0.04em;
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin: 18px 0;
+}
+.keys button {
+  color: inherit;
+  font: 500 clamp(11px, 1vw, 14px) var(--font-mono);
+  background: linear-gradient(#404044, #303033);
+  border: 1px solid #fff1;
+  border-radius: 10px;
+  height: 46px;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px #fff2,
+    0 3px 0 #090909,
+    0 4px 6px #0006;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.keys button:active,
+.keys button[aria-pressed="true"] {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px #fff7,
+    0 1px 0 #090909;
+  background: linear-gradient(#ffdb55, #ffc300);
+  color: #151516;
+}
+.keys button:hover {
+  filter: brightness(1.1);
+}
+.unit p {
+  text-align: center;
+  color: #bdbdc1;
+  font-size: 12px;
+  padding: 3px 0 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waves {
+    animation: flow 1.5s ease-in-out both;
+  }
+  .unit {
+    animation: arrive 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .amount :global(.odo-strip) {
+    transition-duration: 0.35s;
+    transition-delay: 0s;
+  }
+}
+@keyframes flow {
+  from {
+    transform: translateY(12%) scaleY(0.65);
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: perspective(900px) rotateX(12deg) translateY(32px);
+    opacity: 0;
+  }
+}
+@media (max-width: 900px) {
+  .stage {
+    padding: 0 0 16px;
+  }
+  .amount {
+    font-size: clamp(32px, 10vw, 48px);
+  }
+}

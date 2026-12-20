@@ -5,10 +5,9 @@ import { Glyph } from "@/components/ui/glyph";
 import { PartnerMark } from "@/components/ui/partner-mark";
 import { SplitText } from "@/components/ui/split-text";
 import { AmountRuler } from "@/features/marketing/components/amount-ruler";
-import { AppPreview } from "@/features/marketing/components/app-preview";
+import { TransferPreview } from "@/features/marketing/components/transfer-preview";
 import { PoweredBy } from "@/features/marketing/components/powered-by";
 import { HashScramble } from "@/features/marketing/components/hash-scramble";
-import { RateBand } from "@/features/marketing/components/rate-band";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -67,17 +66,8 @@ export default async function HomePage() {
                 </span>
               </h1>
               <p className="hero-lead">
-                Pay an invoice from any{" "}
-                <span className="inline-mark">
-                  <PartnerMark name="lightning" />
-                  Lightning
-                </span>{" "}
-                wallet. The person you are paying gets Shillings in{" "}
-                <span className="inline-mark">
-                  <PartnerMark name="mpesa" />
-                  M-Pesa
-                </span>
-                , usually inside a minute.
+                Send Bitcoin from any Lightning wallet. Your recipient gets Tanzanian shillings on Vodacom M-Pesa,
+                usually within a minute.
               </p>
               <div className="hero-actions">
                 <Link href="/create" className={buttonClass({ variant: "primary", size: "lg" })}>
@@ -89,30 +79,21 @@ export default async function HomePage() {
                 </Link>
               </div>
               <p className="hero-proof">
-              <span>Lands in about a minute</span>
-              <span>0% SP Nodex fee</span>
-              <span>No email or password</span>
-            </p>
+                <span>0% SP Nodex fee</span>
+                <span>No email or password</span>
+              </p>
             </div>
-
-            <div className="hero-art hero-stage">
-              <AppPreview />
-            </div>
+            <TransferPreview />
           </div>
         </section>
 
         <PoweredBy />
 
-        <RateBand />
-
         <section className="section" id="how">
           <div className="wrap">
             <div className="head-row">
               <h2>One payment, end to end.</h2>
-              <p>
-                Every screen below is the real thing. The rates, the fees and the message your recipient gets are what
-                you see in the wallet.
-              </p>
+              <p>Follow a sample 10,000 TZS payment from the first tap to the M-Pesa confirmation.</p>
             </div>
 
             <div className="studio">
@@ -357,7 +338,7 @@ export default async function HomePage() {
                 </div>
                 <div className="bento-text">
                   <strong>Your ID is the login</strong>
-                  <p>We store only a hash of it. No email, no password, and nothing to leak.</p>
+                  <p>Save your wallet ID privately. You’ll need it each time you log in.</p>
                 </div>
               </article>
             </div>

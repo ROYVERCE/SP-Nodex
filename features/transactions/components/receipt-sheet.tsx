@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useEffect, useCallback, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { StatusPill } from "@/components/ui/status-pill";
 import { formatDateTime, formatPhone, formatSats, formatTzs } from "@/lib/format";
@@ -9,13 +9,15 @@ import type { Transaction } from "../types";
 const DISMISS_FRACTION = 0.3;
 const DISMISS_VELOCITY = 0.5;
 
-export function ReceiptSheet({
-  transaction,
-  onClose,
-}: {
-  transaction: Transaction | null;
-  onClose: () => void;
-}) {
+export function ReceiptSheet({ transaction, onClose }: { transaction: Transaction | null; onClose: () => void }) {
+  const modal = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = modal.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [transaction?.id]);
+
   const panelRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; startY: number; startedAt: number; offset: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -27,7 +29,7 @@ export function ReceiptSheet({
   }, []);
 
   function onPointerDown(event: React.PointerEvent<HTMLElement>) {
-    if (drag.current) return;
+    if (drag.current || (event.target as Element).closest("button")) return;
     if (window.matchMedia("(min-width: 761px)").matches) return;
     drag.current = { id: event.pointerId, startY: event.clientY, startedAt: Date.now(), offset: 0 };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -81,25 +83,18 @@ export function ReceiptSheet({
       "Recipient",
       `${transaction.recipientName ? `${transaction.recipientName}, ` : ""}${formatPhone(transaction.recipient)}`,
     ],
-    ["Bitcoin paid", formatSats(transaction.amountSats)],
-    ["M-Pesa receipt", transaction.receipt || "Pending"],
+    [paid ? "Bitcoin paid" : "Invoice amount", formatSats(transaction.amountSats)],
+    [
+      "M-Pesa receipt",
+      transaction.receipt ||
+        (done || transaction.status === "failed" || transaction.status === "expired" ? "Unavailable" : "Pending"),
+    ],
   ];
 
   return (
-    <div className="sheet" role="presentation">
+    <dialog ref={modal} className="sheet" aria-label="Payment receipt" onCancel={onClose}>
       <div className="sheet-veil" onClick={onClose} />
-      <div
-        ref={panelRef}
-        className="sheet-panel"
-        data-dragging={dragging}
-        data-settling={settling}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Payment receipt"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
-        }}
-      >
+      <div ref={panelRef} className="sheet-panel" data-dragging={dragging} data-settling={settling}>
         <div
           className="sheet-grip"
           aria-hidden="true"
@@ -163,6 +158,6 @@ export function ReceiptSheet({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

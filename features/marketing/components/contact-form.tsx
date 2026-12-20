@@ -61,7 +61,10 @@ export function ContactForm() {
       </div>
       <div className="field">
         <label className="label" htmlFor="contact-message">
-          Message
+          Message{" "}
+          <span className="field-counter" aria-hidden="true">
+            {message.length}/1000
+          </span>
         </label>
         <textarea
           id="contact-message"
@@ -80,7 +83,7 @@ export function ContactForm() {
       <div className="contact-submit">
         <p className="hint">This opens your email app so you can review and send the message.</p>
         <button type="submit" className="btn btn-primary">
-          Send message
+          Open email app
         </button>
       </div>
     </form>

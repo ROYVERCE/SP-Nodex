@@ -4,13 +4,17 @@ import { consumeRateLimits } from "@/lib/security";
 
 // Source of truth: https://github.com/bmosha00/chapsmart-lnurl (LNURL-pay + LUD-21 verify).
 const BASE = (process.env.CHAPSMART_BASE_URL ?? "https://chapsmart.com/.well-known/lnurlp").replace(/\/$/, "");
-/** Documented fee, added on top so the recipient gets the exact TZS. The invoice itself is authoritative. */
-export const PROVIDER_FEE_RATE = 0.022;
+export { estimateSats, PROVIDER_FEE_RATE } from "../rules";
 /** Provider rate limit is 30 req/min per IP. Share a conservative budget across all app instances. */
 const PROVIDER_BUDGET_PER_MIN = 25;
 
 export class ProviderError extends Error {
-  constructor(message: string, public kind: "rejected" | "unavailable") { super(message); }
+  constructor(
+    message: string,
+    public kind: "rejected" | "unavailable",
+  ) {
+    super(message);
+  }
 }
 
 async function getJson(url: string): Promise<any> {
@@ -32,7 +36,9 @@ async function getJson(url: string): Promise<any> {
   } catch (e) {
     if (e instanceof ProviderError) throw e;
     throw new ProviderError("Provider unreachable", "unavailable");
-  } finally { clearTimeout(timer); }
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export interface LnurlMeta {
@@ -42,7 +48,8 @@ export interface LnurlMeta {
     maxSendable: number;
     multiplier: number;
   }; // Amounts in TZS; multiplier is millisats per TZS.
-  minSendable: number; maxSendable: number;
+  minSendable: number;
+  maxSendable: number;
 }
 export async function getMetadata(phone255: string): Promise<LnurlMeta> {
   const result = await getJson(`${BASE}/${phone255}`);
@@ -70,10 +77,6 @@ export async function requestInvoice(phone255: string, amountTzs: number): Promi
     throw new ProviderError("Provider returned an incomplete invoice response", "unavailable");
   }
   return result as ProviderInvoice;
-}
-
-export function estimateSats(amountTzs: number, multiplierMsatPerTzs: number): number {
-  return Math.ceil((amountTzs * multiplierMsatPerTzs * (1 + PROVIDER_FEE_RATE)) / 1000);
 }
 
 /** Extract invoice id from the provider's verify URL, refusing any other host (SSRF guard). */
@@ -111,6 +114,7 @@ export function readInvoice(pr: string): { amountSats: number; expiresAt: Date }
   const msat = Number(sec("amount"));
   const ts = Number(sec("timestamp"));
   const ttl = Number(sec("expiry") ?? 3600);
-  if (!Number.isFinite(msat) || msat <= 0 || !Number.isFinite(ts)) throw new ProviderError("Invalid invoice", "unavailable");
+  if (!Number.isFinite(msat) || msat <= 0 || !Number.isFinite(ts))
+    throw new ProviderError("Invalid invoice", "unavailable");
   return { amountSats: Math.ceil(msat / 1000), expiresAt: new Date((ts + ttl) * 1000) };
 }

@@ -9,19 +9,14 @@ import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatCountdown, formatPhone, formatSats, formatTzs } from "@/lib/format";
-import type {
-  PaymentResponse,
-  PaymentStatusResponse,
-  QuoteResponse,
-  SendFormValues,
-} from "@/features/payments/types";
+import type { PaymentResponse, PaymentStatusResponse, QuoteResponse, SendFormValues } from "@/features/payments/types";
+
+import { isVodacomMpesa, normalizeTzPhone, parseTzs } from "../rules";
+import { TERMINAL } from "../status";
 
 const INVOICE_MS = 15 * 60 * 1000;
-const MIN_TZS = 2500;
-const MAX_TZS = 100000;
-const TERMINAL = new Set(["delivered", "expired", "failed"]);
 
-const STATUS_TEXT: Record<string, string> = {
+const STATUS_TEXT: Record<PaymentResponse["status"], string> = {
   pending_payment: "Waiting for Bitcoin payment",
   paid_processing: "Bitcoin received. M-Pesa payout processing",
   delivered: "M-Pesa delivered",
@@ -45,20 +40,11 @@ interface PaymentState extends PaymentResponse {
   receipt?: string | null;
 }
 
-function normalizePhone(input: string): string | null {
-  const value = input.replace(/[\s\-().]/g, "").replace(/^\+/, "");
-  if (/^0\d{9}$/.test(value)) return `255${value.slice(1)}`;
-  if (/^255\d{9}$/.test(value)) return value;
-  return null;
-}
-
-const VODACOM_PHONE = /^255(74|75|76|79)\d{7}$/;
-
 export function SendFlow({
   initialPhone = "",
   initialName = "",
 }: {
-  /** Prefilled from "Send again", so a repeat payment is only an amount. */
+  /** A masked payment history entry can prefill only the name. */
   initialPhone?: string;
   initialName?: string;
 } = {}) {
@@ -77,16 +63,23 @@ export function SendFlow({
   const [supportNeeded, setSupportNeeded] = useState(false);
   const [providerDown, setProviderDown] = useState<{ reason?: string } | null>(null);
 
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
+
   const mountedRef = useRef(true);
   const activePaymentIdRef = useRef<string | null>(null);
   const pollRef = useRef<number | null>(null);
-  const kickRef = useRef<number | null>(null);
+  const [delayed, setDelayed] = useState(false);
 
   const stopPoll = useCallback(() => {
-    if (pollRef.current) window.clearInterval(pollRef.current);
-    if (kickRef.current) window.clearTimeout(kickRef.current);
+    if (pollRef.current) window.clearTimeout(pollRef.current);
     pollRef.current = null;
-    kickRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -144,35 +137,35 @@ export function SendFlow({
     setProviderDown(data.providerUnavailable ? { reason: data.providerReason } : null);
   }, []);
 
-  const checkStatus = useCallback(
-    async (id: string) => {
-      if (activePaymentIdRef.current !== id) return;
-      const result = await api<PaymentStatusResponse>(`/api/payments/status/${id}`);
-      if (!result.ok || activePaymentIdRef.current !== id) return;
-      applyStatus(id, result.data);
-      if (TERMINAL.has(result.data.status)) stopPoll();
-    },
-    [applyStatus, stopPoll],
-  );
-
+  // Schedule after completion so slow responses cannot overwrite newer statuses.
   function startPoll(id: string) {
     stopPoll();
     activePaymentIdRef.current = id;
-    pollRef.current = window.setInterval(() => checkStatus(id), 5000);
-    kickRef.current = window.setTimeout(() => checkStatus(id), 2000);
+    setDelayed(false);
+    async function check() {
+      const result = await api<PaymentStatusResponse>(`/api/payments/status/${id}`);
+      if (activePaymentIdRef.current !== id) return;
+      setDelayed(!result.ok);
+      if (result.ok) {
+        applyStatus(id, result.data);
+        if (TERMINAL.has(result.data.status)) return;
+      }
+      pollRef.current = window.setTimeout(check, result.ok ? 5000 : 10000);
+    }
+    pollRef.current = window.setTimeout(check, 2000);
   }
 
   async function onQuote(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const rawPhone = phone.trim();
     const name = recipientName.trim();
-    const parsedAmount = Number.parseInt(amount.replace(/[, ]/g, ""), 10);
-    if (!rawPhone || !name || !parsedAmount) {
+    const parsedAmount = parseTzs(amount);
+    if (!rawPhone || !name) {
       setFormError("Enter the M-Pesa number, registered full name and amount.");
       return;
     }
-    const normalized = normalizePhone(rawPhone);
-    if (!normalized || !VODACOM_PHONE.test(normalized)) {
+    const normalized = normalizeTzPhone(rawPhone);
+    if (!normalized || !isVodacomMpesa(normalized)) {
       setFormError("Only Vodacom M-Pesa numbers (0740 to 0769, 0790 to 0799) are supported.");
       return;
     }
@@ -180,8 +173,8 @@ export function SendFlow({
       setFormError("Enter the recipient’s full registered name.");
       return;
     }
-    if (parsedAmount < MIN_TZS || parsedAmount > MAX_TZS) {
-      setFormError("Amount must be between 2,500 and 100,000 TZS.");
+    if (parsedAmount === null) {
+      setFormError("Enter 2,500 to 100,000 TZS in whole shillings.");
       return;
     }
     setFormError("");
@@ -216,7 +209,7 @@ export function SendFlow({
 
   async function onGenerate() {
     if (!quoted) return;
-    if (Date.now() > quoted.expiresAt) {
+    if (Date.now() >= quoted.expiresAt) {
       setQuoteError("Quote expired. Press Edit to get a new one.");
       return;
     }
@@ -254,11 +247,10 @@ export function SendFlow({
   }
 
   if (step === 1) {
-    const amountValue = Number(amount.replace(/[^\d]/g, ""));
-    const amountState =
-      !amount ? "idle" : amountValue >= MIN_TZS && amountValue <= MAX_TZS ? "ok" : "bad";
-    const normalized = phone ? normalizePhone(phone) : null;
-    const phoneState = !phone ? "idle" : normalized && VODACOM_PHONE.test(normalized) ? "ok" : "bad";
+    const amountValue = parseTzs(amount);
+    const amountState = !amount ? "idle" : amountValue !== null ? "ok" : "bad";
+    const normalized = phone ? normalizeTzPhone(phone) : null;
+    const phoneState = !phone ? "idle" : normalized && isVodacomMpesa(normalized) ? "ok" : "bad";
 
     return (
       <div className="card form-card send-card">
@@ -269,7 +261,7 @@ export function SendFlow({
             <i />
             Step 1 of 3
           </span>
-          <h1>Send to M-Pesa</h1>
+          <h1 ref={heading} tabIndex={-1}>Send to M-Pesa</h1>
           <p className="muted">Vodacom M-Pesa only. 2,500 to 100,000 TZS per transfer.</p>
         </div>
         <form className="form-stack" onSubmit={onQuote} noValidate>
@@ -280,6 +272,8 @@ export function SendFlow({
             <div className="amount-input">
               <input
                 id="send-amount"
+                aria-describedby="amount-note"
+                aria-invalid={amountState === "bad"}
                 inputMode="numeric"
                 size={Math.max(amount.length, 1)}
                 placeholder="0"
@@ -301,8 +295,10 @@ export function SendFlow({
                 </button>
               ))}
             </div>
-            <p className="amount-note">
-              {amountState === "bad" ? "Choose between 2,500 and 100,000 TZS." : "You see the exact sats on the next screen."}
+            <p id="amount-note" className="amount-note">
+              {amountState === "bad"
+                ? "Enter 2,500 to 100,000 TZS in whole shillings."
+                : "Review the estimated sats before creating an invoice."}
             </p>
           </div>
 
@@ -313,11 +309,16 @@ export function SendFlow({
               </label>
               <span className="label-check" data-ok={phoneState === "ok" ? "true" : undefined}>
                 <Icon name="check" />
-                {phoneState === "ok" ? "Vodacom number" : phoneState === "bad" ? "Use a Vodacom 074, 075, 076 or 079 number" : "Vodacom only"}
+                {phoneState === "ok"
+                  ? "Vodacom number"
+                  : phoneState === "bad"
+                    ? "Use a Vodacom 074, 075, 076 or 079 number"
+                    : "Vodacom only"}
               </span>
             </div>
             <input
               id="send-phone"
+              aria-invalid={phoneState === "bad"}
               className="input input-mono"
               inputMode="tel"
               placeholder="0741 234 567"
@@ -370,7 +371,7 @@ export function SendFlow({
             <i />
             Step 2 of 3
           </span>
-          <h1>Check the numbers</h1>
+          <h1 ref={heading} tabIndex={-1}>Check the numbers</h1>
           <p className="muted">Nothing leaves your wallet until you pay the invoice on the next screen.</p>
         </div>
 
@@ -417,7 +418,12 @@ export function SendFlow({
         ) : null}
 
         <div className="form-actions">
-          <button type="button" className={buttonClass({ variant: "secondary" })} onClick={onEdit}>
+          <button
+            type="button"
+            className={buttonClass({ variant: "secondary" })}
+            disabled={busy === "generate"}
+            onClick={onEdit}
+          >
             Edit
           </button>
           <button
@@ -437,6 +443,7 @@ export function SendFlow({
   if (!payment) return null;
 
   const status = payment.status;
+  const awaitingConfirmation = status === "pending_payment" && invoiceLeft <= 0;
   const terminal = TERMINAL.has(status);
   const receiptAvailable = status === "paid_processing" || status === "delivered";
   const displayRef = statusDraft?.supportRef ?? payment.supportRef;
@@ -452,75 +459,85 @@ export function SendFlow({
               <i data-on="true" />
               Step 3 of 3
             </span>
-            <h1>Pay with Lightning</h1>
+            <h1 ref={heading} tabIndex={-1}>
+              {awaitingConfirmation
+                ? "Checking payment"
+                : status === "pending_payment"
+                  ? "Pay with Lightning"
+                  : "Payment details"}
+            </h1>
           </div>
-          <span className="invoice-status" role="status">
-            {STATUS_TEXT[status] ?? status}
+          <span className="invoice-status" data-status={status} role="status">
+            {awaitingConfirmation ? "Confirming status" : STATUS_TEXT[status]}
           </span>
         </div>
 
-        {status === "pending_payment" ? (
+        {awaitingConfirmation ? (
+          <p className="callout" role="status">
+            The payment window has closed. Wait for confirmation before sending again.
+          </p>
+        ) : status === "pending_payment" ? (
           <>
             <div className="invoice-progress" data-low={invoiceLeft > 0 && invoiceLeft < 120_000} aria-hidden="true">
               <span style={{ transform: `scaleX(${Math.max(0, Math.min(1, invoiceLeft / INVOICE_MS))})` }} />
             </div>
             <div className="invoice-body">
-            <div className="pay-amount">
-              <span className="preview-label">Pay exactly</span>
-              <p>
-                <strong>{payment.amountSats.toLocaleString("en-US")}</strong>
-                <span>sats</span>
+              <div className="pay-amount">
+                <span className="preview-label">Pay exactly</span>
+                <p>
+                  <strong>{payment.amountSats.toLocaleString("en-US")}</strong>
+                  <span>sats</span>
+                </p>
+              </div>
+              <div className="qr-box" aria-label="Lightning invoice QR code">
+                <QRCodeSVG
+                  value={`lightning:${payment.invoice}`}
+                  size={210}
+                  bgColor="#ffffff"
+                  fgColor="#0a0a0b"
+                  level="L"
+                  marginSize={1}
+                />
+              </div>
+              <div className="summary-list summary-compact">
+                <div>
+                  <span>Recipient</span>
+                  <strong>{quoted?.recipientName}</strong>
+                </div>
+                <div>
+                  <span>Recipient gets</span>
+                  <strong>{formatTzs(payment.amountTzs)}</strong>
+                </div>
+                <div>
+                  <span>Invoice expires in</span>
+                  <strong className="mono">{formatCountdown(invoiceLeft)}</strong>
+                </div>
+              </div>
+              <div className="raw-invoice mono">{payment.invoice}</div>
+              <div className="invoice-actions">
+                <CopyButton
+                  value={payment.invoice}
+                  label="Copy invoice"
+                  ariaLabel="Copy the Lightning invoice"
+                  successMessage="Invoice copied"
+                  className={buttonClass({ variant: "secondary" })}
+                />
+                <a className={buttonClass({ variant: "primary" })} href={`lightning:${payment.invoice}`}>
+                  Open in wallet
+                </a>
+                <a
+                  className={buttonClass({ variant: "secondary" })}
+                  href={`https://guardrail.branta.pro/v2/verify/${encodeURIComponent(payment.invoice)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Verify with Branta
+                </a>
+              </div>
+              <p className="hint">
+                Opens Branta in a new tab so you can check this invoice before you pay. Also compare the amount and
+                recipient name in your wallet.
               </p>
-            </div>
-            <div className="qr-box" aria-label="Lightning invoice QR code">
-              <QRCodeSVG
-                value={`lightning:${payment.invoice}`}
-                size={210}
-                bgColor="#ffffff"
-                fgColor="#0a0a0b"
-                level="L"
-                marginSize={1}
-              />
-            </div>
-            <div className="summary-list summary-compact">
-              <div>
-                <span>Recipient</span>
-                <strong>{quoted?.recipientName}</strong>
-              </div>
-              <div>
-                <span>Recipient gets</span>
-                <strong>{formatTzs(payment.amountTzs)}</strong>
-              </div>
-              <div>
-                <span>Invoice expires in</span>
-                <strong className="mono">{formatCountdown(invoiceLeft)}</strong>
-              </div>
-            </div>
-            <div className="raw-invoice mono">{payment.invoice}</div>
-            <div className="invoice-actions">
-              <CopyButton
-                value={payment.invoice}
-                label="Copy invoice"
-                ariaLabel="Copy the Lightning invoice"
-                successMessage="Invoice copied"
-                className={buttonClass({ variant: "secondary" })}
-              />
-              <a className={buttonClass({ variant: "primary" })} href={`lightning:${payment.invoice}`}>
-                Open in wallet
-              </a>
-              <a
-                className={buttonClass({ variant: "secondary" })}
-                href={`https://guardrail.branta.pro/v2/verify/${encodeURIComponent(payment.invoice)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Verify with Branta
-              </a>
-            </div>
-            <p className="hint">
-              Opens Branta in a new tab so you can check this invoice before you pay. Also compare the amount and
-              recipient name in your wallet.
-            </p>
             </div>
           </>
         ) : (
@@ -549,11 +566,7 @@ export function SendFlow({
                     : "This payment could not be completed."}
             </p>
             {receiptAvailable ? (
-              <a
-                className={buttonClass({ variant: "primary" })}
-                href={`/api/receipts/${payment.id}`}
-                download
-              >
+              <a className={buttonClass({ variant: "primary" })} href={`/api/receipts/${payment.id}`} download>
                 <Icon name="download" />
                 Download receipt (PDF)
               </a>
@@ -564,11 +577,13 @@ export function SendFlow({
         <div className="callout">
           <Icon name="info" />
           <span>
-            {supportNeeded
-              ? "This is taking longer than usual. Contact support with reference "
-              : providerDown
-                ? "Status check is delayed, your payment is safe. Reference "
-                : "Support reference: "}
+            {delayed
+              ? "Status update delayed. Retrying automatically. Reference "
+              : supportNeeded
+                ? "This is taking longer than usual. Contact support with reference "
+                : providerDown
+                  ? "Status check delayed. Reference "
+                  : "Support reference: "}
             <strong>{displayRef}</strong>
             {providerDown?.reason ? ` (${providerDown.reason})` : ""}
           </span>

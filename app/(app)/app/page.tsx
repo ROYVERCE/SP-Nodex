@@ -7,6 +7,7 @@ export default async function WalletHomePage() {
   const transactions = await listTransactions(wallet.id, 50);
   return (
     <WalletHome
+      now={new Date()}
       displayName={wallet.displayName}
       maskedId={`BTC-••••••••••••${wallet.hint}`}
       transactions={transactions}
