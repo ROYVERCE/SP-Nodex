@@ -1,3 +1,9 @@
+import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowsLeftRight";
+import { ChatCircleDotsIcon } from "@phosphor-icons/react/dist/ssr/ChatCircleDots";
+import { PaperPlaneTiltIcon } from "@phosphor-icons/react/dist/ssr/PaperPlaneTilt";
+import { BackspaceIcon } from "@phosphor-icons/react/dist/ssr/Backspace";
+import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
+import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
 import type { SVGProps } from "react";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/ssr/ArrowSquareOut";
@@ -29,7 +35,6 @@ import { PhoneIcon } from "@phosphor-icons/react/dist/ssr/Phone";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import { ProhibitIcon } from "@phosphor-icons/react/dist/ssr/Prohibit";
 import { QrCodeIcon } from "@phosphor-icons/react/dist/ssr/QrCode";
-import { QuestionIcon } from "@phosphor-icons/react/dist/ssr/Question";
 import { ReceiptIcon } from "@phosphor-icons/react/dist/ssr/Receipt";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import { SignOutIcon } from "@phosphor-icons/react/dist/ssr/SignOut";
@@ -47,7 +52,11 @@ import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 
 const icons = {
   bolt: LightningIcon,
-  send: ArrowUpRightIcon,
+  pause: PauseIcon,
+  play: PlayIcon,
+  backspace: BackspaceIcon,
+  transfers: ArrowsLeftRightIcon,
+  send: PaperPlaneTiltIcon,
   phone: DeviceMobileIcon,
   shield: ShieldCheckIcon,
   key: KeyIcon,
@@ -74,7 +83,7 @@ const icons = {
   moon: MoonIcon,
   gear: SlidersHorizontalIcon,
   download: DownloadSimpleIcon,
-  help: QuestionIcon,
+  help: ChatCircleDotsIcon,
   call: PhoneIcon,
   user: UserIcon,
   check: CheckIcon,
@@ -98,14 +107,15 @@ export type IconName = keyof typeof icons;
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "ref"> {
   name: IconName;
+  selected?: boolean;
 }
 
-export function Icon({ name, className = "", ...props }: IconProps) {
+export function Icon({ name, selected, className = "", ...props }: IconProps) {
   const Symbol = icons[name];
   return (
     <Symbol
       className={`icon ${className}`}
-      weight={name === "bolt" ? "fill" : "duotone"}
+      weight={selected || ["bolt", "play", "pause"].includes(name) ? "fill" : "regular"}
       aria-hidden="true"
       focusable="false"
       {...props}

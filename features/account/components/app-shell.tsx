@@ -38,13 +38,7 @@ function isActive(pathname: string, href: string, exact?: boolean) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AppShell({
-  displayName,
-  children,
-}: {
-  displayName: string;
-  children: React.ReactNode;
-}) {
+export function AppShell({ displayName, children }: { displayName: string; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const toast = useToast();
@@ -122,7 +116,7 @@ export function AppShell({
               className="wallet-nav-item"
               aria-current={isActive(pathname, item.href, item.exact) ? "page" : undefined}
             >
-              <Icon name={item.icon} />
+              <Icon name={item.icon} selected={isActive(pathname, item.href, "exact" in item && item.exact === true)} />
               {item.label}
             </Link>
           ))}
@@ -182,7 +176,7 @@ export function AppShell({
             href={item.href}
             aria-current={isActive(pathname, item.href, item.exact) ? "page" : undefined}
           >
-            <Icon name={item.icon} />
+            <Icon name={item.icon} selected={isActive(pathname, item.href, "exact" in item && item.exact === true)} />
             <span>{item.label === "Send BTC" ? "Send" : item.label}</span>
           </Link>
         ))}
@@ -215,14 +209,20 @@ export function AppShell({
                 aria-current={isActive(pathname, item.href, item.exact) ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
-                <Icon name={item.icon} />
+                <Icon
+                  name={item.icon}
+                  selected={isActive(pathname, item.href, "exact" in item && item.exact === true)}
+                />
                 {item.label}
               </Link>
             ))}
             <div className="drawer-rule" />
             {secondary.map((item) => (
               <Link key={item.href} href={item.href} className="drawer-link" onClick={() => setOpen(false)}>
-                <Icon name={item.icon} />
+                <Icon
+                  name={item.icon}
+                  selected={isActive(pathname, item.href, "exact" in item && item.exact === true)}
+                />
                 {item.label}
               </Link>
             ))}
@@ -234,12 +234,7 @@ export function AppShell({
               </span>
               <span>{displayName}</span>
             </div>
-            <button
-              type="button"
-              className="btn btn-secondary btn-block"
-              onClick={logout}
-              disabled={loggingOut}
-            >
+            <button type="button" className="btn btn-secondary btn-block" onClick={logout} disabled={loggingOut}>
               <Icon name="logout" />
               {loggingOut ? "Logging out…" : "Log out"}
             </button>

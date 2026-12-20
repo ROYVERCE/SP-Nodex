@@ -68,7 +68,7 @@ export function WalletHome({
         {people.length > 0 ? (
           <section className="desk-people" aria-labelledby="people-title">
             <h2 id="people-title">Send again</h2>
-            <p className="hint">Enter the full number on the next step.</p>
+            <p className="hint">Confirm the number before sending.</p>
             <ul>
               {people.map((person) => {
                 const local = formatPhone(person.phone);
@@ -116,7 +116,7 @@ export function WalletHome({
               </span>
               <span>
                 <strong>Receipts</strong>
-                <small>A PDF for every delivered payment</small>
+                <small>Download from activity</small>
               </span>
               <Icon name="chev" className="desk-link-go" />
             </Link>

@@ -1,35 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Logo } from "@/components/ui/logo";
 import { PartnerMark } from "@/components/ui/partner-mark";
-import { MIN_TZS, MAX_TZS } from "@/features/payments/rules";
 import { formatTzs, formatSats } from "@/lib/format";
 import { exampleSats } from "../example";
-import { Rolling } from "./rolling-number";
 import styles from "./transfer-preview.module.css";
 
-// Interlaced ellipses like the fine linework on a banknote.
-function Engraving({ turn }: { turn: number }) {
-  return (
-    <svg className={styles.print} viewBox="-280 -280 560 560" aria-hidden="true">
-      <circle r="248" fill="#ffcc19" />
-      <g
-        className={styles.weave}
-        style={{ transform: `rotate(${turn}deg)` }}
-        fill="none"
-        stroke="#181716"
-        strokeWidth=".85"
-      >
-        {Array.from({ length: 88 }, (_, i) => (
-          <ellipse key={i} cy="-78" rx="105" ry="160" transform={`rotate(${(i * 360) / 88})`} />
-        ))}
-      </g>
-      <circle r="265" fill="none" stroke="currentColor" strokeOpacity=".32" strokeWidth="6" strokeDasharray="1 9.407" />
-    </svg>
-  );
-}
+const amount = 10000;
+const sats = formatSats(exampleSats(amount));
+const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "delete"];
+
+const frames = [
+  { scene: "enter", value: 0, ms: 650 },
+  { scene: "enter", value: 1, key: "1", ms: 300 },
+  { scene: "enter", value: 10, key: "0", ms: 340 },
+  { scene: "enter", value: amount, key: "000", ms: 220 },
+  { scene: "enter", value: amount, ms: 1550 },
+  { scene: "review", ms: 2050 },
+  { scene: "invoice", ms: 1900 },
+  { scene: "paid", ms: 1550 },
+  { scene: "delivered", ms: 3900 },
+] as const;
+type Frame = (typeof frames)[number];
 
 function StatusBar() {
   return (
@@ -49,100 +43,188 @@ function StatusBar() {
   );
 }
 
-const steps = ["Lightning invoice paid", "Bitcoin received", "M-Pesa delivered"];
+function Recipient() {
+  return (
+    <div className={styles.recipient}>
+      <b>AM</b>
+      <div>
+        Asha Mwaipaya<small>0745 123 219</small>
+      </div>
+      <PartnerMark name="mpesa" />
+    </div>
+  );
+}
+
+function PaymentScreen({ frame }: { frame: Frame }) {
+  switch (frame.scene) {
+    case "enter":
+      return (
+        <>
+          <Recipient />
+          <div className={styles.figure}>
+            <small>Recipient gets</small>
+            <strong key={frame.value}>
+              {frame.value.toLocaleString("en-US")} <em>TZS</em>
+            </strong>
+          </div>
+          <div className={styles.keypad}>
+            {keys.map((key) => (
+              <span key={key} data-hit={"key" in frame && key === frame.key}>
+                {key === "delete" ? <Icon name="backspace" /> : key}
+              </span>
+            ))}
+          </div>
+          <div className={styles.action}>
+            Get quote <Icon name="arrow" />
+          </div>
+        </>
+      );
+    case "review":
+      return (
+        <>
+          <Recipient />
+          <div className={styles.figure}>
+            <small>Recipient gets</small>
+            <strong>
+              {amount.toLocaleString("en-US")} <em>TZS</em>
+            </strong>
+          </div>
+          <dl>
+            <div>
+              <dt>Payout fee</dt>
+              <dd>2.2%</dd>
+            </div>
+            <div>
+              <dt>SP Nodex fee</dt>
+              <dd>0%</dd>
+            </div>
+            <div>
+              <dt>You pay</dt>
+              <dd>≈ {sats}</dd>
+            </div>
+          </dl>
+          <small>Example rate including payout fee</small>
+          <div className={styles.action}>
+            Create invoice <Icon name="arrow" />
+          </div>
+        </>
+      );
+    case "invoice":
+      return (
+        <>
+          <div className={styles.figure}>
+            <small>Pay with Lightning</small>
+            <strong>{sats}</strong>
+          </div>
+          <div className={styles.invoice}>
+            <Icon name="qr" />
+            <b>
+              <Icon name="bolt" />
+            </b>
+          </div>
+          <small>Waiting for payment</small>
+          <div className={styles.action}>
+            Open in wallet <Icon name="send" />
+          </div>
+        </>
+      );
+    case "paid":
+    case "delivered": {
+      const done = frame.scene === "delivered";
+      return (
+        <>
+          <div className={styles.outcome}>
+            <Icon name={done ? "check" : "bolt"} />
+            <strong>{done ? "Payment delivered" : "Bitcoin received"}</strong>
+            <small>{done ? "Asha received the payment" : "Sending to Vodacom M-Pesa…"}</small>
+          </div>
+          <dl>
+            <div>
+              <dt>Recipient</dt>
+              <dd>Asha Mwaipaya</dd>
+            </div>
+            <div>
+              <dt>Paid</dt>
+              <dd>{sats}</dd>
+            </div>
+            <div>
+              <dt>Payout</dt>
+              <dd>{formatTzs(amount)}</dd>
+            </div>
+          </dl>
+          <div className={styles.action}>
+            <Icon name={done ? "receipt" : "clock"} />
+            {done ? "View receipt" : "Processing"}
+          </div>
+        </>
+      );
+    }
+  }
+}
 
 export function TransferPreview() {
-  const [amount, setAmount] = useState(10000);
-  const [step, setStep] = useState(0);
-  const progress = (amount - MIN_TZS) / (MAX_TZS - MIN_TZS);
-  const sats = exampleSats(amount);
+  const stage = useRef<HTMLElement>(null);
+  const [index, setIndex] = useState(4);
+  const [playing, setPlaying] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const frame = frames[index];
 
   useEffect(() => {
-    if (!step || step === steps.length) return;
-    const timer = window.setTimeout(() => setStep(step + 1), 900);
-    return () => window.clearTimeout(timer);
-  }, [step]);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    function reset() {
+      setPlaying(!motion.matches);
+      setIndex(motion.matches ? 4 : 0);
+    }
+    reset();
+    motion.addEventListener("change", reset);
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(stage.current!);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", reset);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !visible) return;
+    const timer = setTimeout(() => setIndex((current) => (current + 1) % frames.length), frame.ms);
+    return () => clearTimeout(timer);
+  }, [index, frame.ms, playing, visible]);
 
   return (
-    <section className={styles.stage} aria-label="Try a sample payment">
-      <Engraving turn={progress * 48 + step * 14} />
-      <div className={styles.phone}>
+    <section ref={stage} className={styles.stage} aria-label="Sample Lightning payment">
+      <p className="sr-only">
+        A sample transfer of {sats} delivers {formatTzs(amount)} to Asha’s M-Pesa account.
+      </p>
+      <div className={styles.phone} data-scene={frame.scene}>
         <StatusBar />
         <div className={styles.header}>
           <span>
-            <Logo /> SP Nodex
+            <Logo />
+            SP Nodex
           </span>
-          <small>Demo</small>
+          <button
+            type="button"
+            aria-label={playing ? "Pause payment demo" : "Play payment demo"}
+            onClick={() => setPlaying(!playing)}
+          >
+            Demo <Icon name={playing ? "pause" : "play"} />
+          </button>
         </div>
-        {!step ? (
-          <div className={styles.compose}>
-            <div className={styles.person}>
-              <span className={styles.avatar}>AM</span>
-              <div>
-                Asha Mwaipaya<small>0745 123 219</small>
-              </div>
-              <PartnerMark name="mpesa" />
+        <div aria-hidden="true" className={styles.screen} key={frame.scene}>
+          <PaymentScreen frame={frame} />
+        </div>
+        {frame.scene === "delivered" && (
+          <div className={styles.notification} aria-hidden="true">
+            <PartnerMark name="mpesa" />
+            <div>
+              <strong>
+                M-Pesa <span>now</span>
+              </strong>
+              Umepokea TSh 10,000.00 kutoka SP Nodex.
             </div>
-            <label htmlFor="payout">Recipient gets</label>
-            <div className={styles.amount}>
-              <Rolling value={amount} /> <span>TZS</span>
-            </div>
-            <div className={styles.ruler}>
-              <svg width="100%" height="30" preserveAspectRatio="none" viewBox="0 0 240 30" aria-hidden="true">
-                {Array.from({ length: 41 }, (_, i) => (
-                  <path
-                    key={i}
-                    d={`M${2 + i * 5.9} 29 V${i % 5 ? 19 : 8}`}
-                    stroke={i <= progress * 40 ? "#ffcc19" : "#66676b"}
-                    strokeWidth="1.5"
-                  />
-                ))}
-              </svg>
-              <input
-                id="payout"
-                type="range"
-                min={MIN_TZS}
-                max={MAX_TZS}
-                step={500}
-                value={amount}
-                aria-valuetext={formatTzs(amount)}
-                onChange={(event) => setAmount(event.currentTarget.valueAsNumber)}
-              />
-            </div>
-            <div className={styles.keys} role="group" aria-label="Quick amounts in TZS">
-              {[5000, 10000, 25000, 50000].map((value) => (
-                <button key={value} onClick={() => setAmount(value)} aria-pressed={amount === value}>
-                  {value.toLocaleString("en-US")}
-                </button>
-              ))}
-            </div>
-            <div className={styles.cost}>
-              <span>
-                <Icon name="bolt" /> You pay
-              </span>
-              <output htmlFor="payout">≈ {formatSats(sats)}</output>
-            </div>
-            <p>Example rate including 2.2% payout fee</p>
-          </div>
-        ) : (
-          <div className={styles.delivery} role="status">
-            <Icon name={step === steps.length ? "delivered" : "bolt"} />
-            <strong>{formatTzs(amount)}</strong>
-            <p>Demo transfer to Asha Mwaipaya</p>
-            <ol>
-              {steps.map((label, i) => (
-                <li key={label} data-done={i < step}>
-                  <Icon name={i < step ? "check" : "clock"} />
-                  {label}
-                </li>
-              ))}
-            </ol>
           </div>
         )}
-        <button className={styles.action} onClick={() => setStep(step ? 0 : 1)}>
-          {step ? "Try another amount" : "Preview payment"}
-          <Icon name="arrow" />
-        </button>
       </div>
     </section>
   );
