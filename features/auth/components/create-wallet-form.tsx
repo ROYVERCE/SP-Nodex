@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Icon } from "@/components/ui/icon";
@@ -27,6 +27,13 @@ export function CreateWalletForm() {
   const [created, setCreated] = useState<CreatedWallet | null>(null);
   const [saved, setSaved] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
+
+  const backupHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!created) return;
+    backupHeading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [created]);
 
   async function onCreate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,136 +81,146 @@ export function CreateWalletForm() {
           reveal
           label="Your wallet ID"
         />
-      <div className="auth-card card">
-        <div className="auth-head">
-          <span className="auth-step">
-            <i data-on="true" />
-            <i data-on="true" />
-            Step 2 of 2
-          </span>
-          <h1>Save your wallet ID</h1>
-          <p className="muted">
-            This ID is your only login. We store only a hash of it, so it cannot be recovered if you lose it.
-          </p>
-        </div>
+        <div className="auth-card card">
+          <div className="auth-head">
+            <span className="auth-step">
+              <i data-on="true" />
+              <i data-on="true" />
+              Step 2 of 2
+            </span>
+            <h1 ref={backupHeading} tabIndex={-1}>
+              Save your wallet ID
+            </h1>
+            <p className="muted">
+              This ID is your only login. We store only a hash of it, so it cannot be recovered if you lose it.
+            </p>
+          </div>
 
-        <div className="id-box" aria-label="Your wallet ID">
-          {created.walletId}
-        </div>
+          <div className="id-box" aria-label="Your wallet ID">
+            {created.walletId}
+          </div>
 
-        <div className="callout">
-          <Icon name="alert" />
-          <span>Keep this private. Anyone with this ID can open your wallet as you.</span>
-        </div>
+          <div className="callout">
+            <Icon name="alert" />
+            <span>Keep this private. Anyone with this ID can open your wallet as you.</span>
+          </div>
 
-        <div className="auth-actions">
-          <CopyButton
-            value={created.walletId}
-            label="Copy ID"
-            ariaLabel="Copy your wallet ID"
-            successMessage="Wallet ID copied"
-            className={buttonClass({ variant: "secondary" })}
-          />
-          <button type="button" className={buttonClass({ variant: "secondary" })} onClick={onDownload}>
-            <Icon name="download" />
-            Download backup
+          <div className="auth-actions">
+            <CopyButton
+              value={created.walletId}
+              label="Copy ID"
+              ariaLabel="Copy your wallet ID"
+              successMessage="Wallet ID copied"
+              className={buttonClass({ variant: "secondary" })}
+            />
+            <button type="button" className={buttonClass({ variant: "secondary" })} onClick={onDownload}>
+              <Icon name="download" />
+              Download backup
+            </button>
+          </div>
+
+          <label className="checkbox-row">
+            <input type="checkbox" checked={saved} onChange={(event) => setSaved(event.target.checked)} />
+            <span>I saved my wallet ID somewhere safe.</span>
+          </label>
+
+          <button
+            type="button"
+            className={buttonClass({ variant: "primary", size: "lg", block: true })}
+            disabled={!saved}
+            onClick={onEnter}
+          >
+            Enter your wallet
+            <Icon name="arrow" />
           </button>
         </div>
-
-        <label className="checkbox-row">
-          <input type="checkbox" checked={saved} onChange={(event) => setSaved(event.target.checked)} />
-          <span>I saved my wallet ID somewhere safe.</span>
-        </label>
-
-        <button type="button" className={buttonClass({ variant: "primary", size: "lg", block: true })} disabled={!saved} onClick={onEnter}>
-          Enter your wallet
-          <Icon name="arrow" />
-        </button>
-      </div>
       </div>
     );
   }
 
   return (
     <div className="auth-split">
-      <WalletCardArt name={displayName} digits="" label="Your ID is made for you" />
-    <div className="auth-card card">
-      <div className="auth-tabs" role="tablist" aria-label="Wallet access">
-        <Link href="/create" className="auth-tab" role="tab" aria-selected="true">
-          Create wallet
-        </Link>
-        <Link href="/login" className="auth-tab" role="tab" aria-selected="false">
-          Log in
-        </Link>
-      </div>
-
-      <div className="auth-head">
-        <span className="auth-step">
-          <i data-on="true" />
-          <i />
-          Step 1 of 2
-        </span>
-        <h1>Create your wallet</h1>
-        <p className="muted">No email and no password. Pick the name shown in your wallet; we make the ID.</p>
-      </div>
-
-      <form className="auth-form" onSubmit={onCreate} noValidate>
-        <div className="field">
-          <div className="label-row">
-            <label className="label" htmlFor="display-name">
-              Display name
-            </label>
-            <span className="label-count">{displayName.length}/30</span>
-          </div>
-          <input
-            ref={nameRef}
-            id="display-name"
-            className="input input-lg"
-            value={displayName}
-            maxLength={30}
-            placeholder="Asha Mwaipaya"
-            autoComplete="off"
-            autoFocus
-            aria-invalid={Boolean(error) || undefined}
-            onChange={(event) => setDisplayName(event.target.value)}
-          />
-          <p className="field-hint">This is the name shown in your wallet. You can change it later.</p>
+      <WalletCardArt name={displayName} digits="" label="Wallet ID preview" />
+      <div className="auth-card card">
+        <div className="auth-tabs" role="tablist" aria-label="Wallet access">
+          <Link href="/create" className="auth-tab" role="tab" aria-selected="true">
+            Create wallet
+          </Link>
+          <Link href="/login" className="auth-tab" role="tab" aria-selected="false">
+            Log in
+          </Link>
         </div>
 
-        <label className="checkbox-row">
-          <input type="checkbox" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
-          <span>
-            I am 18 or older and accept the{" "}
-            <Link href="/terms" target="_blank" rel="noopener">
-              Terms of Service
-            </Link>{" "}
-            and{" "}
-            <Link href="/privacy" target="_blank" rel="noopener">
-              Privacy Policy
-            </Link>
-            .
+        <div className="auth-head">
+          <span className="auth-step">
+            <i data-on="true" />
+            <i />
+            Step 1 of 2
           </span>
-        </label>
+          <h1>Create your wallet</h1>
+          <p className="muted">Pick a display name. We’ll generate your wallet ID.</p>
+        </div>
 
-        {error ? (
-          <p className="error-text" role="alert">
-            {error}
-          </p>
-        ) : null}
+        <form className="auth-form" onSubmit={onCreate} noValidate>
+          <div className="field">
+            <div className="label-row">
+              <label className="label" htmlFor="display-name">
+                Display name
+              </label>
+              <span className="label-count">{displayName.length}/30</span>
+            </div>
+            <input
+              ref={nameRef}
+              id="display-name"
+              className="input input-lg"
+              value={displayName}
+              maxLength={30}
+              placeholder="Asha Mwaipaya"
+              autoComplete="off"
+              aria-invalid={Boolean(error) || undefined}
+              onChange={(event) => setDisplayName(event.target.value)}
+            />
+            <p className="field-hint">Use 2 to 30 characters.</p>
+          </div>
 
-        <button type="submit" className={buttonClass({ variant: "primary", size: "lg", block: true })} disabled={busy}>
-          {busy ? <Spinner /> : null}
-          {busy ? "Creating wallet…" : "Create wallet"}
-        </button>
-      </form>
+          <label className="checkbox-row">
+            <input type="checkbox" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
+            <span>
+              I am 18 or older and accept the{" "}
+              <Link href="/terms" target="_blank" rel="noopener">
+                Terms of Service
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" target="_blank" rel="noopener">
+                Privacy Policy
+              </Link>
+              .
+            </span>
+          </label>
 
-      <p className="auth-note">
-        Already have a wallet ID?{" "}
-        <Link href="/login" className="inline-link">
-          Log in
-        </Link>
-      </p>
-    </div>
+          {error ? (
+            <p className="error-text" role="alert">
+              {error}
+            </p>
+          ) : null}
+
+          <button
+            type="submit"
+            className={buttonClass({ variant: "primary", size: "lg", block: true })}
+            disabled={busy}
+          >
+            {busy ? <Spinner /> : null}
+            {busy ? "Creating wallet…" : "Create wallet"}
+          </button>
+        </form>
+
+        <p className="auth-note">
+          Already have a wallet ID?{" "}
+          <Link href="/login" className="inline-link">
+            Log in
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

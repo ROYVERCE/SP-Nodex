@@ -25,7 +25,9 @@ export function PayoutChart({ transactions, now }: { transactions: Transaction[]
   return (
     <section className={styles.panel} aria-label="M-Pesa payouts">
       <div className={styles.row}>
-        <h2>M-Pesa payouts</h2>
+        <h2>
+          <Icon name="transfers" /> M-Pesa payouts
+        </h2>
         <div className={styles.switcher} role="group" aria-label="Period">
           {[7, 14].map((n) => (
             <button
@@ -46,7 +48,7 @@ export function PayoutChart({ transactions, now }: { transactions: Transaction[]
           {(active?.total ?? total).toLocaleString("en-US")} <span>TZS</span>
         </p>
         <p>
-          {active ? date.format(active.start) : `Total delivered in ${period} days`}
+          {active ? date.format(active.start) : `Delivered over ${period} days`}
           {transactions.length === 50 && " · Latest 50 transfers"}
         </p>
       </div>
