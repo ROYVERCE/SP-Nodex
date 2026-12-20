@@ -5,7 +5,8 @@ import { getRedirectUrl, getRewrittenUrl, isRewrite } from "next/experimental/te
 import { proxy } from "../proxy";
 import { classifyHost, isAllowedApiOrigin, normalizeHostname } from "../lib/routing";
 
-const MARKETING = "https://spnodex.xyz";
+const MARKETING = "https://www.spnodex.xyz";
+const MARKETING_APEX = "https://spnodex.xyz";
 const APP = "https://app.spnodex.xyz";
 
 function cspOf(res: Response) {
@@ -19,9 +20,9 @@ function scriptPolicyOf(policy: string) {
 test("host classification is explicit and does not trust arbitrary hosts", () => {
   assert.equal(normalizeHostname("APP.SPNODEX.XYZ:443"), "app.spnodex.xyz");
   assert.equal(normalizeHostname("spnodex.xyz."), "spnodex.xyz");
+  assert.equal(classifyHost("www.spnodex.xyz", {}), "marketing");
   assert.equal(classifyHost("spnodex.xyz", {}), "marketing");
   assert.equal(classifyHost("app.spnodex.xyz", {}), "app");
-  assert.equal(classifyHost("www.spnodex.xyz", {}), "unknown");
   assert.equal(classifyHost("docs.spnodex.xyz", {}), "unknown");
   assert.equal(classifyHost("spnodex.xyz.evil.example", {}), "unknown");
   assert.equal(classifyHost("localhost:3000", {}), "path");
@@ -52,6 +53,17 @@ test("marketing host serves marketing pages without redirects", () => {
     assert.ok(cspOf(res).includes("nonce-"), path);
     assert.equal(res.headers.get("x-middleware-request-x-spnodex-surface"), "marketing", path);
   }
+});
+
+test("apex marketing host serves marketing pages and redirects app paths", () => {
+  const page = proxy(new NextRequest(`${MARKETING_APEX}/about`));
+  assert.equal(page.status, 200);
+  assert.equal(getRedirectUrl(page), null);
+  assert.equal(page.headers.get("x-middleware-request-x-spnodex-surface"), "marketing");
+
+  const appPath = proxy(new NextRequest(`${MARKETING_APEX}/app/send?to=1`));
+  assert.equal(appPath.status, 308);
+  assert.equal(getRedirectUrl(appPath), `${APP}/app/send?to=1`);
 });
 
 test("marketing host redirects application and auth paths to the app host", () => {
@@ -101,7 +113,7 @@ test("app host redirects marketing pages to the canonical marketing host", () =>
 });
 
 test("unknown hosts and the out-of-scope docs host return 404 without redirecting", () => {
-  for (const host of ["evil.example", "www.spnodex.xyz", "docs.spnodex.xyz", "spnodex.xyz.evil.example"]) {
+  for (const host of ["evil.example", "docs.spnodex.xyz", "spnodex.xyz.evil.example"]) {
     for (const path of ["/", "/app", "/login", "/about", "/api/wallet/me"]) {
       const res = proxy(new NextRequest(`https://${host}${path}`));
       assert.equal(res.status, 404, `${host}${path}`);

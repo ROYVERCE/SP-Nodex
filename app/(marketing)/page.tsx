@@ -9,6 +9,7 @@ import { TransferPreview } from "@/features/marketing/components/transfer-previe
 import { PoweredBy } from "@/features/marketing/components/powered-by";
 import { HashScramble } from "@/features/marketing/components/hash-scramble";
 import { pageMetadata } from "@/lib/seo";
+import { MARKETING_ORIGIN } from "@/lib/routing";
 
 export const metadata = pageMetadata({
   title: "SP Nodex | Bitcoin & Digital Payment Solutions",
@@ -59,7 +60,7 @@ export default async function HomePage() {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "SP Nodex",
-    url: "https://spnodex.xyz/",
+    url: `${MARKETING_ORIGIN}/`,
     applicationCategory: "FinanceApplication",
     operatingSystem: "Web",
     description: "Send Bitcoin over the Lightning Network and let anyone in Tanzania receive Shillings in M-Pesa.",

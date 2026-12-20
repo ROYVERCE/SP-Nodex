@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
-
-const base = "https://spnodex.xyz";
+import { MARKETING_ORIGIN } from "@/lib/routing";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = ["", "/about", "/learn", "/security", "/help", "/contact", "/terms", "/privacy"];
   return routes.map((route) => ({
-    url: `${base}${route || "/"}`,
+    url: `${MARKETING_ORIGIN}${route || "/"}`,
     lastModified: new Date(),
     changeFrequency: route === "" ? "weekly" : "monthly",
     priority: route === "" ? 1 : 0.6,

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
+import { MARKETING_ORIGIN } from "@/lib/routing";
 import "./globals.css";
 import "./interface.css";
 
@@ -21,7 +22,7 @@ const description =
   "SP Nodex builds Bitcoin and digital payment solutions, connecting people and businesses to simpler, faster and more accessible financial services.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://spnodex.xyz"),
+  metadataBase: new URL(MARKETING_ORIGIN),
   title: {
     default: "SP Nodex | Bitcoin & Digital Payment Solutions",
     template: "%s | SP Nodex",

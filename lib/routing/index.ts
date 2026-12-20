@@ -7,7 +7,10 @@
  * changing DNS.
  */
 
-export const MARKETING_HOST = "spnodex.xyz";
+// Vercel redirects the apex domain to www, so www is the canonical public
+// marketing origin. Both names serve the marketing surface.
+export const MARKETING_HOST = "www.spnodex.xyz";
+export const MARKETING_APEX_HOST = "spnodex.xyz";
 export const APP_HOST = "app.spnodex.xyz";
 
 export const MARKETING_ORIGIN = `https://${MARKETING_HOST}`;
@@ -15,6 +18,7 @@ export const APP_ORIGIN = `https://${APP_HOST}`;
 
 export type Surface = "marketing" | "app" | "path" | "unknown";
 
+const MARKETING_HOSTS = new Set([MARKETING_HOST, MARKETING_APEX_HOST]);
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1", "0.0.0.0"]);
 const MARKETING_PATHS = new Set([
   "/",
@@ -61,13 +65,13 @@ export function classifyHost(
 ): Surface {
   const host = normalizeHostname(hostname);
   if (!host) return "unknown";
-  if (host === MARKETING_HOST) return "marketing";
+  if (MARKETING_HOSTS.has(host)) return "marketing";
   if (host === APP_HOST) return "app";
   // Do not accept local-only hostnames on the production deployment.
   if (env.VERCEL_ENV !== "production" && LOCAL_HOSTS.has(host)) return "path";
 
   // Vercel preview/deployment URLs are controlled by the platform and do not
-  // use a custom hostname. Production only trusts the two canonical domains.
+  // use a custom hostname. Production only trusts the canonical domains.
   if (env.VERCEL_ENV !== "production") {
     for (const value of [env.VERCEL_URL, env.VERCEL_BRANCH_URL]) {
       if (value && normalizeHostname(value) === host) return "path";
