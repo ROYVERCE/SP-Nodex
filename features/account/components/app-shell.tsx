@@ -8,7 +8,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api/client";
-import { forgetWalletId } from "@/features/auth/components/wallet-id-storage";
+import { LegacyWalletBackup } from "@/features/auth/components/legacy-wallet-backup";
 
 const primary: { href: string; label: string; icon: IconName; exact?: boolean }[] = [
   { href: "/app", label: "Wallet", icon: "home", exact: true },
@@ -100,7 +100,6 @@ export function AppShell({
       toast("Unable to log out right now. Try again.");
       return;
     }
-    forgetWalletId();
     setOpen(false);
     router.push("/login");
     router.refresh();
@@ -171,6 +170,7 @@ export function AppShell({
           </button>
         </header>
         <main id="main" className="wallet-content">
+          <LegacyWalletBackup />
           {children}
         </main>
       </div>

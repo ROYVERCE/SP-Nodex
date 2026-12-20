@@ -1,12 +1,12 @@
 import "server-only";
 import { decode } from "light-bolt11-decoder";
-import { allow } from "@/lib/security";
+import { consumeRateLimits } from "@/lib/security";
 
 // Source of truth: https://github.com/bmosha00/chapsmart-lnurl (LNURL-pay + LUD-21 verify).
 const BASE = (process.env.CHAPSMART_BASE_URL ?? "https://chapsmart.com/.well-known/lnurlp").replace(/\/$/, "");
 /** Documented fee, added on top so the recipient gets the exact TZS. The invoice itself is authoritative. */
 export const PROVIDER_FEE_RATE = 0.022;
-/** Provider rate limit is 30 req/min per IP. Stay under it across all users of this server. */
+/** Provider rate limit is 30 req/min per IP. Share a conservative budget across all app instances. */
 const PROVIDER_BUDGET_PER_MIN = 25;
 
 export class ProviderError extends Error {
@@ -14,7 +14,13 @@ export class ProviderError extends Error {
 }
 
 async function getJson(url: string): Promise<any> {
-  if (!allow("chapsmart:global", PROVIDER_BUDGET_PER_MIN, 60_000)) throw new ProviderError("Provider busy, retry shortly", "unavailable");
+  let allowed: boolean;
+  try {
+    allowed = await consumeRateLimits([{ bucket: "chapsmart:global", limit: PROVIDER_BUDGET_PER_MIN }]);
+  } catch {
+    throw new ProviderError("Provider budget unavailable", "unavailable");
+  }
+  if (!allowed) throw new ProviderError("Provider busy, retry shortly", "unavailable");
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 10_000);
   try {

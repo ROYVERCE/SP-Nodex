@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { buttonClass } from "@/components/ui/button";
 import { Glyph } from "@/components/ui/glyph";
 import { PartnerMark } from "@/components/ui/partner-mark";
@@ -29,7 +30,8 @@ const WALLETS = [
   { name: "Your own node", icon: null },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -46,6 +48,7 @@ export default function HomePage() {
     <>
       <script
         type="application/ld+json"
+        nonce={nonce}
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}

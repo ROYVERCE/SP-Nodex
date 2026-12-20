@@ -1,7 +1,7 @@
 import { currentWallet } from "@/features/auth/server/session";
 import { db } from "@/lib/database/client";
 import { refreshPayment } from "@/features/payments/server/refresh";
-import { allow, clientIp, fail, ok } from "@/lib/security";
+import { enforceRateLimit, fail, ok } from "@/lib/security";
 
 export const runtime = "nodejs";
 
@@ -9,9 +9,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   try {
     const wallet = await currentWallet();
     if (!wallet) return fail(401, "unauthenticated", "Sign in required.");
-    if (!allow(`payments:status:${clientIp(req)}`, 20, 60_000)) {
-      return fail(429, "rate_limited", "Too many status requests. Please try again shortly.");
-    }
+    const limited = await enforceRateLimit(req, "payments:status", { walletId: wallet.id, walletLimit: 20, ipLimit: 80 });
+    if (limited) return limited;
 
     const { id } = await params;
     if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(400, "invalid_id", "Invalid payment id.");

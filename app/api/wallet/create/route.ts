@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
 import { generateWalletId, hashWalletId, startSession } from "@/features/auth/server/session";
 import { db } from "@/lib/database/client";
-import { allow, clientIp, fail } from "@/lib/security";
+import { enforceRateLimit, fail } from "@/lib/security";
 import { createWalletSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  if (!allow(`wallet:create:${clientIp(req)}`, 5, 60_000)) {
-    return fail(429, "rate_limited", "Too many wallet creation attempts. Please try again shortly.");
-  }
+  const limited = await enforceRateLimit(req, "wallet:create", { ipLimit: 5 });
+  if (limited) return limited;
 
   let body: unknown;
   try {

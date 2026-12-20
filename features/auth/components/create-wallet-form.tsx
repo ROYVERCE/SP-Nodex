@@ -10,7 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
 import { WalletCardArt } from "./wallet-card-art";
-import { downloadWalletBackup, rememberWalletId } from "./wallet-id-storage";
+import { downloadWalletBackup } from "./wallet-id-storage";
 
 interface CreatedWallet {
   walletId: string;
@@ -51,7 +51,6 @@ export function CreateWalletForm() {
       setError(errorMessage(result, "Wallet creation is temporarily unavailable. Please try again."));
       return;
     }
-    rememberWalletId(result.data.walletId);
     setCreated(result.data);
   }
 
@@ -61,6 +60,7 @@ export function CreateWalletForm() {
 
   function onEnter() {
     if (!created || !saved) return;
+    setCreated(null);
     router.push("/app");
     router.refresh();
   }

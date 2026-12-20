@@ -3,14 +3,16 @@ import { db } from "@/lib/database/client";
 import { refreshPayment } from "@/features/payments/server/refresh";
 import { currentWallet } from "@/features/auth/server/session";
 import { buildReceiptPdf } from "@/features/receipts/server/receipt-pdf";
-import { fail } from "@/lib/security";
+import { enforceRateLimit, fail } from "@/lib/security";
 
 export const runtime = "nodejs";
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const w = await currentWallet();
   if (!w) return fail(401, "unauthenticated", "Sign in required.");
+  const limited = await enforceRateLimit(req, "receipts:read", { walletId: w.id, walletLimit: 10, ipLimit: 40 });
+  if (limited) return limited;
   if (!/^[0-9a-f-]{36}$/.test(id)) return fail(400, "invalid_id", "Invalid payment id.");
   const { data } = await db()
     .from("payment_requests")

@@ -1,16 +1,16 @@
 import { currentWallet } from "@/features/auth/server/session";
 import { getMetadata, estimateSats, ProviderError, PROVIDER_FEE_RATE } from "@/features/payments/server/chapsmart";
-import { allow, clientIp, fail, ok } from "@/lib/security";
+import { enforceRateLimit, fail, ok } from "@/lib/security";
 import { isVodacomMpesa, normalizeTzPhone, quoteSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   try {
-    if (!await currentWallet()) return fail(401, "unauthenticated", "Sign in required.");
-    if (!allow(`payments:quote:${clientIp(req)}`, 10, 60_000)) {
-      return fail(429, "rate_limited", "Too many quote requests. Please try again shortly.");
-    }
+    const wallet = await currentWallet();
+    if (!wallet) return fail(401, "unauthenticated", "Sign in required.");
+    const limited = await enforceRateLimit(req, "payments:quote", { walletId: wallet.id, walletLimit: 10, ipLimit: 30 });
+    if (limited) return limited;
 
     let body: unknown;
     try {

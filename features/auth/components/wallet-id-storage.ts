@@ -1,34 +1,28 @@
-const KEY = "spnodex-wallet-id";
+const LEGACY_KEY = "spnodex-wallet-id";
 
-/** The full wallet ID is only ever kept in this tab's sessionStorage, never on the server. */
-export function rememberWalletId(id: string) {
+// Read legacy IDs only to let users back up their last copy before removing it.
+export function readLegacyWalletId(): string | null {
   try {
-    sessionStorage.setItem(KEY, id);
-  } catch {
-    /* storage unavailable */
-  }
-}
-
-export function recallWalletId(): string | null {
-  try {
-    return sessionStorage.getItem(KEY);
+    const id = sessionStorage.getItem(LEGACY_KEY);
+    return id && /^BTC-\d{16}$/.test(id) ? id : null;
   } catch {
     return null;
   }
 }
 
-export function forgetWalletId() {
+export function removeLegacyWalletId(): boolean {
   try {
-    sessionStorage.removeItem(KEY);
+    sessionStorage.removeItem(LEGACY_KEY);
+    return true;
   } catch {
-    /* storage unavailable */
+    return false;
   }
 }
 
-export function downloadWalletBackup(id: string, name: string) {
+export function downloadWalletBackup(id: string, name?: string) {
   const body = [
     "SP Nodex wallet backup",
-    `Display name: ${name}`,
+    ...(name ? [`Display name: ${name}`] : []),
     `Wallet ID: ${id}`,
     "",
     "Keep this private. Anyone with this ID can open your wallet.",

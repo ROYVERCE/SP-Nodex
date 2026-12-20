@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { useToast } from "@/components/ui/toast";
-import { recallWalletId } from "@/features/auth/components/wallet-id-storage";
 
 const TOPICS = [
   "My payment is still waiting",
@@ -19,10 +18,8 @@ export function HelpReport({ displayName, maskedId }: { displayName: string; mas
   const [reference, setReference] = useState("");
   const [details, setDetails] = useState("");
   const [error, setError] = useState("");
-  const [fullId, setFullId] = useState<string | null>(null);
 
   useEffect(() => {
-    setFullId(recallWalletId());
     try {
       const ref = new URLSearchParams(window.location.search).get("ref");
       if (ref) setReference(ref);
@@ -39,8 +36,7 @@ export function HelpReport({ displayName, maskedId }: { displayName: string; mas
       return;
     }
     setError("");
-    const walletId = fullId ?? maskedId;
-    const body = `Problem: ${topic}\nSupport reference: ${reference.trim() || "none"}\nWallet: ${displayName} (${walletId})\n\n${message}`;
+    const body = `Problem: ${topic}\nSupport reference: ${reference.trim() || "none"}\nWallet: ${displayName} (${maskedId})\n\n${message}`;
     window.location.href = `mailto:contact@spnodex.xyz?subject=${encodeURIComponent(
       `SP Nodex help: ${topic}`,
     )}&body=${encodeURIComponent(body)}`;
@@ -52,7 +48,7 @@ export function HelpReport({ displayName, maskedId }: { displayName: string; mas
       <div className="form-head">
         <span className="kicker">Report a problem</span>
         <h2>Tell us what happened</h2>
-        <p className="muted">We open your email app with your wallet details filled in.</p>
+        <p className="muted">We open your email app with your masked wallet ID filled in. Never include your full wallet ID.</p>
       </div>
       <form className="form-stack" onSubmit={onSubmit} noValidate>
         <div className="field">

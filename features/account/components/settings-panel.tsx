@@ -1,13 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { recallWalletId, downloadWalletBackup } from "@/features/auth/components/wallet-id-storage";
-import { copyText } from "@/lib/clipboard";
-import { useToast } from "@/components/ui/toast";
-import { useEffect } from "react";
 
 type ThemeChoice = "light" | "dark" | "system";
 
@@ -27,12 +23,9 @@ function applyTheme(choice: ThemeChoice) {
 }
 
 export function SettingsPanel({ displayName, maskedId }: { displayName: string; maskedId: string }) {
-  const toast = useToast();
   const [theme, setTheme] = useState<ThemeChoice>("system");
-  const [fullId, setFullId] = useState<string | null>(null);
 
   useEffect(() => {
-    setFullId(recallWalletId());
     try {
       const stored = localStorage.getItem("spnodex-theme");
       if (stored === "light" || stored === "dark" || stored === "system") setTheme(stored);
@@ -46,23 +39,6 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
     applyTheme(choice);
   }
 
-  async function copyId() {
-    if (!fullId) {
-      toast("Log in again to reveal your full wallet ID.");
-      return;
-    }
-    toast((await copyText(fullId)) ? "Wallet ID copied" : "Copy not available");
-  }
-
-  function downloadId() {
-    if (!fullId) {
-      toast("Log in again to reveal your full wallet ID.");
-      return;
-    }
-    downloadWalletBackup(fullId, displayName);
-    toast("Wallet backup downloaded");
-  }
-
   return (
     <div className="wallet-stack">
       <section className="card wallet-identity">
@@ -71,7 +47,7 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
         </span>
         <div className="wallet-identity-text">
           <strong>{displayName}</strong>
-          <code className="wallet-id-value">{fullId ?? maskedId}</code>
+          <code className="wallet-id-value">{maskedId}</code>
         </div>
       </section>
 
@@ -96,27 +72,11 @@ export function SettingsPanel({ displayName, maskedId }: { displayName: string; 
       <div className="section-row">
         <h2>Wallet</h2>
       </div>
-      <div className="card wallet-list">
-        <button type="button" className="wallet-row" onClick={copyId}>
-          <span className="wallet-row-icon">
-            <Icon name="copy" />
-          </span>
-          <span className="wallet-row-main">
-            <strong>Copy wallet ID</strong>
-            <small>Keep it private. It is your login</small>
-          </span>
-          <Icon name="chev" className="wallet-row-chev" />
-        </button>
-        <button type="button" className="wallet-row" onClick={downloadId}>
-          <span className="wallet-row-icon">
-            <Icon name="download" />
-          </span>
-          <span className="wallet-row-main">
-            <strong>Download backup</strong>
-            <small>Save your wallet ID as a file</small>
-          </span>
-          <Icon name="chev" className="wallet-row-chev" />
-        </button>
+      <div className="card card-compact">
+        <p className="muted">
+          For your security, the full wallet ID is only shown when the wallet is created.
+          Keep your saved backup somewhere private. Support cannot retrieve the ID for you.
+        </p>
       </div>
 
       <div className="section-row">
