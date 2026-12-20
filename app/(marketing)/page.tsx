@@ -29,6 +29,30 @@ const WALLETS = [
   { name: "Your own node", icon: null },
 ];
 
+function WalletList({ items }: { items: typeof WALLETS }) {
+  return (
+    <>
+      {[0, 1].map((copy) => (
+        <ul key={copy}>
+          {items.map((w, i) => (
+            <li key={`${w.name}-${i}`}>
+              <span className="wallet-tile" data-own={w.icon ? undefined : "true"}>
+                {w.icon ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/wallets/${w.icon}.png`} alt="" width={32} height={32} loading="lazy" />
+                ) : (
+                  <Glyph name="key" />
+                )}
+              </span>
+              {w.name}
+            </li>
+          ))}
+        </ul>
+      ))}
+    </>
+  );
+}
+
 export default async function HomePage() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const jsonLd = {
@@ -193,25 +217,12 @@ export default async function HomePage() {
                     ))}
                   </ul>
                   <div className="wallet-marquee" aria-hidden="true">
+                    <div className="wallet-track wallet-track-single">
+                      <WalletList items={WALLETS} />
+                    </div>
                     {[WALLETS.slice(0, 4), WALLETS.slice(4)].map((row, r) => (
                       <div key={r} className="wallet-track" data-dir={r ? "rev" : undefined}>
-                        {[0, 1].map((copy) => (
-                          <ul key={copy}>
-                            {row.concat(row).map((w, i) => (
-                              <li key={`${w.name}-${i}`}>
-                                <span className="wallet-tile" data-own={w.icon ? undefined : "true"}>
-                                  {w.icon ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img src={`/wallets/${w.icon}.png`} alt="" width={32} height={32} loading="lazy" />
-                                  ) : (
-                                    <Glyph name="key" />
-                                  )}
-                                </span>
-                                {w.name}
-                              </li>
-                            ))}
-                          </ul>
-                        ))}
+                        <WalletList items={row.concat(row)} />
                       </div>
                     ))}
                   </div>

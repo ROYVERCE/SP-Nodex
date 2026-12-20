@@ -323,8 +323,11 @@ form .label-row {
   padding-bottom: calc(76px + env(safe-area-inset-bottom));
 }
 .home .hero-split .hero-grid {
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-  gap: 3vw;
+  grid-template-columns: minmax(0, auto) minmax(0, 352px);
+  justify-content: center;
+  gap: clamp(16px, 2vw, 32px);
+  max-width: 1100px;
+  margin-inline: auto;
   min-height: max(260px, var(--hero-space));
   grid-template-rows: minmax(0, 1fr);
   padding-block: clamp(16px, 4svh, 52px);
@@ -1001,4 +1004,117 @@ form .label-row {
   .wallet-shell:has(.wallet-content input:focus, .wallet-content textarea:focus) .wallet-tabbar {
     display: none;
   }
+}
+
+/* ==========================================================================
+   Marketing pages: centred editorial layout
+   Page containers, heads, section intros, CTA bands and the footer centre
+   up; inner paragraphs and cards keep their natural reading alignment.
+   ========================================================================== */
+
+.site-main .wrap,
+.site-shell .site-footer .wrap {
+  max-width: 1100px;
+}
+
+/* Page heads */
+.site-main .page-head {
+  text-align: center;
+}
+
+.site-main .page-head .wrap {
+  align-items: center;
+}
+
+.site-main .inner .page-head-split {
+  text-align: center;
+}
+
+.site-main .inner .page-head-copy {
+  align-items: center;
+}
+
+.site-main .inner .page-head-split h1,
+.site-main .inner .page-head-split .lead,
+.site-main .inner .page-head-split .help-search {
+  margin-inline: auto;
+}
+
+.site-main .inner .page-head-split .help-topics {
+  justify-content: center;
+}
+
+.site-main .inner .page-head-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  max-width: 1040px;
+  margin-inline: auto;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+@media (max-width: 980px) {
+  .site-main .inner .page-head-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+  }
+}
+
+/* Section intros */
+.site-main .head-row {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.site-main .head-row p {
+  max-width: 46ch;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.site-main .section-head {
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.site-main .section-head p:not(.kicker) {
+  margin-inline: auto;
+}
+
+/* CTA bands */
+.site-main .cta-band {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.site-main .cta-band p {
+  max-width: 58ch;
+  margin-inline: auto;
+}
+
+/* Footer */
+.site-shell .site-footer .footer-top {
+  justify-items: center;
+  text-align: center;
+}
+
+.site-shell .site-footer .footer-intro,
+.site-shell .site-footer .footer-col,
+.site-shell .site-footer .footer-links,
+.site-shell .site-footer .footer-contact {
+  align-items: center;
+}
+
+.site-shell .site-footer .footer-socials {
+  justify-content: center;
+}
+
+.site-shell .site-footer .footer-bottom {
+  justify-content: center;
+  gap: 10px 24px;
 }

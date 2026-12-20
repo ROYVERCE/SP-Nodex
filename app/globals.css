@@ -6607,18 +6607,19 @@ details[open] > summary .faq-icon {
 /* The hop between two stops: a row of dots, with one yellow dot running it. */
 .route-hop {
   position: absolute;
-  top: 31px;
+  top: 30px;
   left: calc(50% + 44px);
   right: calc(-50% + 44px);
-  height: 2px;
-  background-size: 8px 2px;
+  height: 4px;
+  background-image: radial-gradient(circle, var(--text-2) 1.75px, transparent 1.9px);
+  background-size: 10px 4px;
   background-repeat: repeat-x;
   background-position: left center;
 }
 
 .route-hop i {
   position: absolute;
-  top: -2px;
+  top: -1px;
   left: 0;
   width: 6px;
   height: 6px;
@@ -6699,6 +6700,18 @@ details[open] > summary .faq-icon {
   }
 
   .route-hop {
+    display: block;
+    top: 52px;
+    left: 24px;
+    right: auto;
+    width: 4px;
+    height: 10px;
+    background-size: 4px 10px;
+    background-repeat: repeat-y;
+    background-position: center top;
+  }
+
+  .route-hop i {
     display: none;
   }
 }
@@ -9379,6 +9392,22 @@ html {
   height: 16px;
 }
 
+/* Dotted connectors between the three payment steps. */
+@media (min-width: 861px) {
+  .home .studio-rail {
+    display: block;
+    top: 50%;
+    height: 4px;
+    background: radial-gradient(circle, var(--text-2) 1.75px, transparent 1.9px) center / 10px 4px repeat-x;
+    translate: 0 -50%;
+    overflow: visible;
+  }
+
+  .home .studio-rail::after {
+    display: none;
+  }
+}
+
 /* --- The bento ----------------------------------------------------------- */
 
 .home .bento {
@@ -9455,6 +9484,10 @@ html {
 .home .wallet-track[data-dir="rev"] {
   animation-direction: reverse;
   animation-duration: 46s;
+}
+
+.home .wallet-track-single {
+  display: none;
 }
 
 .home .wallet-track ul {
@@ -9827,6 +9860,14 @@ html {
   .home .bento-receipt .bento-visual {
     min-height: 0;
     padding-bottom: 20px;
+  }
+
+  .home .wallet-track-single {
+    display: flex;
+  }
+
+  .home .wallet-track:not(.wallet-track-single) {
+    display: none;
   }
 
   .home .hero-facts {
