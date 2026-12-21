@@ -136,7 +136,7 @@ export function SendFlow({
     );
     setStatusDraft(data);
     setSupportNeeded(Boolean(data.needsSupport));
-    setProviderDown(data.providerUnavailable ? { reason: data.providerReason } : null);
+    setProviderDown(null);
   }, []);
 
   // Schedule after completion so slow responses cannot overwrite newer statuses.
@@ -147,12 +147,18 @@ export function SendFlow({
     async function check() {
       const result = await api<PaymentStatusResponse>(`/api/payments/status/${id}`);
       if (activePaymentIdRef.current !== id) return;
-      setDelayed(!result.ok);
-      if (result.ok) {
+      if (!result.ok) {
+        setDelayed(result.status !== 503);
+        setProviderDown(result.status === 503 ? { reason: errorMessage(result) } : null);
+      } else {
+        setDelayed(false);
         applyStatus(id, result.data);
         if (TERMINAL.has(result.data.status)) return;
       }
-      pollRef.current = window.setTimeout(check, result.ok ? 5000 : 10000);
+      pollRef.current = window.setTimeout(
+        check,
+        result.ok ? 5000 : result.status === 503 ? 60_000 : 10_000,
+      );
     }
     pollRef.current = window.setTimeout(check, 2000);
   }

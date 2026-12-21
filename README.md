@@ -135,7 +135,7 @@ app surface.
 | `POST /api/wallet/logout`           | Ends the session                                                        |
 | `POST /api/payments/quote`          | `{ phone, recipientName, amountTzs }` → rate, fee, sats; valid 60 s     |
 | `POST /api/payments/generate`       | Same body plus an `Idempotency-Key` header → Lightning invoice, 15 min  |
-| `GET  /api/payments/status/:id`     | Current status; the server checks ChapSmart at most every 4 s           |
+| `GET  /api/payments/status/:id`     | Current status; successful ChapSmart checks are throttled to 4 s, provider failures to 60 s |
 | `GET  /api/transactions`            | History for the signed-in wallet, recipient numbers masked              |
 | `GET  /api/receipts/:id`            | PDF receipt once the Bitcoin has arrived                                |
 
