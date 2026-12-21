@@ -25,6 +25,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     if (!data) return fail(404, "not_found", "Payment not found.");
 
     const { row, providerUnavailable, providerReason } = await refreshPayment(data);
+    if (providerUnavailable) {
+      return fail(503, "provider_unavailable", providerReason ?? "Unable to verify payment status right now.");
+    }
     return ok({
       status: row.status,
       amountTzs: Number(row.amount_tzs),
@@ -32,8 +35,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       receipt: row.mpesa_receipt,
       needsSupport: row.status === "paid_processing" &&
         Date.now() - new Date(row.paid_at ?? row.created_at).getTime() > 15 * 60_000,
-      providerUnavailable,
-      providerReason,
     });
   } catch (error) {
     console.error("[payments/status]", error);

@@ -12,9 +12,10 @@ export interface PaymentSnapshot {
   expires_at: string;
   paid_at: string | null;
   last_polled_at: string | null;
+  provider_retry_at?: string | null;
 }
 
-type PaymentUpdate = Partial<Pick<PaymentSnapshot, "status" | "paid_at" | "last_polled_at">> & {
+type PaymentUpdate = Partial<Pick<PaymentSnapshot, "status" | "paid_at" | "last_polled_at" | "provider_retry_at">> & {
   mpesa_receipt?: string | null;
   mpesa_recipient?: string | null;
   delivered_at?: string;
@@ -65,6 +66,7 @@ function settlement(value: unknown, expectedAmount: number) {
 export async function reconcilePayment<Row extends PaymentSnapshot>(row: Row, store: PaymentStore<Row>): Promise<Row> {
   if (TERMINAL.has(row.status)) return row;
   const startedAt = store.now();
+  if (row.provider_retry_at && Date.parse(row.provider_retry_at) > startedAt) return row;
   if (row.last_polled_at && startedAt - Date.parse(row.last_polled_at) < POLL_MIN_MS) return row;
 
   const result = settlement(await store.verify(row.provider_invoice_id), row.amount_tzs);
@@ -75,7 +77,10 @@ export async function reconcilePayment<Row extends PaymentSnapshot>(row: Row, st
     if (current.status === "delivered" || current.status === "failed") return current;
     if (current.status === "expired" && !result.settled) return current;
     const lastPoll = current.last_polled_at ? Date.parse(current.last_polled_at) : 0;
-    const update: PaymentUpdate = { last_polled_at: new Date(Math.max(lastPoll, observedAt)).toISOString() };
+    const update: PaymentUpdate = {
+      last_polled_at: new Date(Math.max(lastPoll, observedAt)).toISOString(),
+      provider_retry_at: null,
+    };
     const now = new Date(observedAt).toISOString();
 
     if (result.delivery) {

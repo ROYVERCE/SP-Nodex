@@ -30,8 +30,6 @@ export interface PaymentStatusResponse {
   supportRef: string;
   receipt: string | null;
   needsSupport: boolean;
-  providerUnavailable?: boolean;
-  providerReason?: string;
 }
 
 export interface SendFormValues {
